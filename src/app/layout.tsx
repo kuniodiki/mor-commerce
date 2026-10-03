@@ -25,6 +25,14 @@ export const metadata: Metadata = {
     template: `%s · ${siteConfig.name}`,
   },
   description: siteConfig.description,
+  applicationName: siteConfig.name,
+  openGraph: {
+    siteName: siteConfig.name,
+    locale: "es_MX",
+    type: "website",
+  },
+  // Sin favicon/icono: el monograma M es una propuesta pendiente de aprobación
+  // (ver brandMonograms en src/config/brand.ts). No se usa ningún otro icono.
 };
 
 export const viewport: Viewport = {

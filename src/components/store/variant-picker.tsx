@@ -21,7 +21,7 @@ export function VariantPicker({ variants }: { variants: PublicVariant[] }) {
       {finishes.length > 0 ? (
         <fieldset>
           <legend className="label-caps mb-3 text-ink/60">
-            Acabado <span className="ml-2 normal-case tracking-normal text-ink">{finish}</span>
+            Tono <span className="ml-2 normal-case tracking-normal text-ink">{finish}</span>
           </legend>
           <div className="flex flex-wrap gap-2">
             {finishes.map((f) => (

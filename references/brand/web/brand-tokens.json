@@ -1,0 +1,39 @@
+{
+  "brand": "MÓR",
+  "colors": {
+    "background": "#E7E6E4",
+    "text": "#000000",
+    "wine": "#5E1F2D",
+    "gold_accent": "#D4AF37"
+  },
+  "fonts": {
+    "headings": "Cormorant Garamond",
+    "body": "Montserrat"
+  },
+  "monogram": {
+    "status": "propuesta_pendiente_aprobacion",
+    "letter": "M",
+    "source_family": "Cormorant Garamond",
+    "weight": 500,
+    "format": "SVG path; no external fonts"
+  },
+  "contact": {
+    "website": "https://morjoyeria.com/",
+    "instagram": "https://www.instagram.com/morjoyeria.mx/",
+    "whatsapp_display": "+52 1 782 196 4154",
+    "whatsapp_url": "https://wa.me/5217821964154",
+    "facebook": "https://www.facebook.com/people/M%C3%93R/61578953372569/"
+  },
+  "references": {
+    "catalogo-mor.pdf": {
+      "pages": 6,
+      "design_id": "DAHW5qNc3eo",
+      "purpose": "Referencia visual del maestro, con campos por completar"
+    },
+    "prueba-diseno.pdf": {
+      "pages": 1,
+      "design_id": "DAHW5hEH_1Q"
+    },
+    "native_canva_export": false
+  }
+}

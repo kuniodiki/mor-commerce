@@ -78,7 +78,11 @@ export default async function ProductPage(props: PageProps<"/producto/[slug]">) 
             {product.isDemo ? <DemoBadge /> : null}
             <p className="label-caps mt-4 text-ink/55">{product.category.name}</p>
             <h1 className="mt-2 font-display text-5xl leading-[1.02] md:text-6xl">{product.name}</h1>
-            <p className="mt-4 text-lg">{formatMoney(product.priceCents)}</p>
+            {/* Precio como en la ficha aprobada: Cormorant en vino, con "MXN" */}
+            <p className="mt-4 font-display text-3xl text-wine">
+              {formatMoney(product.priceCents)}
+              {product.priceCents !== null ? " MXN" : null}
+            </p>
             {unitLabel ? <p className="mt-1 text-xs text-ink/55">{unitLabel}</p> : null}
 
             {product.description ? (
@@ -89,9 +93,13 @@ export default async function ProductPage(props: PageProps<"/producto/[slug]">) 
               <VariantPicker variants={product.variants} />
             </div>
 
-            <dl className="mt-8 divide-y divide-ink/10 border-y border-ink/10 text-sm">
+            <dl className="mt-8 divide-y divide-ink/10 border-y border-wine/40 text-sm">
+              {/* Campos en el orden de la ficha "PRUEBA DISEÑO" */}
               <Detail term="Material">{product.material ?? <PendingValue />}</Detail>
-              <Detail term="Medidas">{product.measurements ?? <PendingValue />}</Detail>
+              <Detail term="Acabado">
+                <PendingValue />
+              </Detail>
+              <Detail term="Medidas / talla">{product.measurements ?? <PendingValue />}</Detail>
               <Detail term="Disponibilidad">
                 {product.available === null ? (
                   <PendingValue>Sin existencias registradas</PendingValue>

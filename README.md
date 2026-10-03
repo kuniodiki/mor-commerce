@@ -62,13 +62,15 @@ Control: `NEXT_PUBLIC_DEMO_MODE=true|false`. Sin definir → activo en `dev`, in
 - Base de datos, Supabase Auth/RLS y Storage.
 - Inicio de sesión y autorización real (el panel es público en local).
 - Ventas, compras, recepciones, transferencias y ajustes persistentes.
-- Logo aprobado, fotografías, textos y políticas definitivas, datos de contacto, WhatsApp.
+- Fotografías reales, productos, textos y políticas definitivas (el logo oficial y el contacto confirmado ya están integrados; ver `docs/BRAND.md`).
 - Checkout online, pagos, CFDI, paqueterías.
 
 ## Estructura principal
 
 ```
 docs/            MOR-PLAN (plan maestro), BRAND, ARCHITECTURE, DATA-MODEL, TASKS
+public/brand/    Logos oficiales usados por la web
+references/      Referencias internas de marca (PDFs, tokens, monogramas en propuesta); no públicas
 src/app/         Rutas: (store)/ web pública · panel/ panel privado · globals.css tokens
 src/components/  ui/ primitivas · store/ web · panel/ shell, vistas y POS
 src/config/      sitio, marca/logo, modo demo, navegación del panel

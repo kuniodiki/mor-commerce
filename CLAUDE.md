@@ -4,6 +4,7 @@
 
 - Especificación: `docs/MOR-PLAN.md`. Progreso: `docs/TASKS.md` (actualizar al terminar cada tarea).
 - Trabajar una fase por vez. No declarar probado lo que no se ejecutó.
+- Identidad: `docs/BRAND.md`. Activos en `src/config/brand.ts`; logos en `public/brand/logos/`, referencias internas en `references/brand/` (nunca dentro de `public/`). Monogramas: propuesta pendiente de aprobación, no usar.
 - Marca visible siempre "MÓR" (con acento). Colores/tipos solo vía tokens de `src/app/globals.css`; nada de hex en componentes.
 - No inventar precios, materiales, stock, políticas, contacto ni fotos. Usar los marcadores existentes.
 - Datos ficticios solo en `src/data/demo/` y marcados "Datos de prueba". Acciones no implementadas: "Disponible en una siguiente fase", nunca éxito simulado.

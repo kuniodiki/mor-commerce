@@ -1,14 +1,14 @@
 # MÓR Commerce — Registro de progreso
 
 Estados: **Hecho** · **En progreso** · **Pendiente** · **Bloqueado**
-Última actualización: 2026-10-02 (cierre de Fases 0 y 1).
+Última actualización: 2026-10-02 (Fase 1 — identidad cerrada con decisiones del propietario, sin commit).
 
 ## Resumen
 
 | Fase | Estado |
 |---|---|
 | 0 — Preparación | **Hecho** (con pendientes externos: auditoría del sitio actual y activos de marca) |
-| 1 — Web + UI + POS demo | **Hecho** |
+| 1 — Web + UI + POS demo | **Hecho** · identidad con activos oficiales: **Hecho** (pendiente de commit) |
 | 2 — Base y acceso (Supabase, Auth, RLS) | **Pendiente — siguiente etapa** |
 | 3–6 | Pendiente |
 
@@ -24,7 +24,7 @@ Estados: **Hecho** · **En progreso** · **Pendiente** · **Bloqueado**
 | Definir stack | Hecho | Next 16.3.8 + React 19 + TS + Tailwind 4 |
 | Documentación base (BRAND, ARCHITECTURE, DATA-MODEL, TASKS, README) | Hecho | |
 | Auditar sitio actual morjoyeria.com (stack, hosting, rutas, SEO) | Pendiente | No hay acceso al código; no se tocó el sitio publicado |
-| Activos de marca reales en el proyecto | Bloqueado | Faltan logo aprobado, Brand Kit, ficha “PRUEBA DISEÑO”, catálogo de 6 páginas |
+| Activos de marca reales en el proyecto | Hecho | Logos en `public/brand/logos/`; PDFs, README, tokens JSON y monogramas (propuesta) en `references/brand/` (no públicos) |
 
 ## Fase 1 — Web + UI + POS demo
 
@@ -32,10 +32,10 @@ Estados: **Hecho** · **En progreso** · **Pendiente** · **Bloqueado**
 |---|---|---|
 | Tokens de diseño centralizados | Hecho | `src/app/globals.css` |
 | Componentes base (Button, Badge, Logo, ProductImage, pendientes) | Hecho | |
-| Marcador de logo reemplazable | Hecho | “LOGO MÓR — ARCHIVO FINAL PENDIENTE” |
+| Logo oficial integrado (sustituye marcador) | Hecho | `brandLogos` en `src/config/brand.ts`; negro en fondos claros, blanco en negro/vino |
 | Marcadores de foto 4:5 reemplazables | Hecho | |
-| Header/menú móvil, footer | Hecho | |
-| Home (hero, categorías, colección, editorial, destacados, contacto) | Hecho | Textos de marca provisionales |
+| Header/menú móvil, footer | Hecho | Corregido: el menú móvil se abría con altura 0 (backdrop-filter del header); ahora overlay a pantalla completa |
+| Home (hero, categorías, colección, editorial, destacados, contacto) | Hecho | Frases oficiales del Brand Kit/catálogo; campaña sobre vino; separadores vino |
 | `/colecciones`, `/categoria/[slug]`, `/producto/[slug]` | Hecho | Productos demo marcados |
 | `/cuidados`, `/envios`, `/cambios`, `/contacto` | Hecho | Estructura con “Contenido pendiente” |
 | Shell del panel (lateral escritorio, barra inferior móvil, hoja “Más”) | Hecho | |
@@ -47,19 +47,27 @@ Estados: **Hecho** · **En progreso** · **Pendiente** · **Bloqueado**
 | Vista previa por rol (solo UI) | Hecho | No es autorización |
 | Modo demo / sin demo | Hecho | Sin demo: estados vacíos y aviso en `/panel` |
 | lint / typecheck / build | Hecho | Pasan (ver README) |
-| Responsive 360/375/escritorio | Hecho | Sin desbordamiento horizontal en las 18 rutas a 360px |
-| Contrastar UI con exportaciones reales del Brand Kit | Bloqueado | Falta el material |
+| Responsive 360/375/390/escritorio | Hecho | Sin desbordamiento horizontal en 17 rutas a 360 y 390px tras integrar logos |
+| Contrastar UI con Brand Kit, ficha y catálogo | Hecho | Ver discrepancias en `docs/BRAND.md` |
+| Favicon / icono de app | Bloqueado | Monograma pendiente de aprobación; se retiró el favicon por defecto de Next.js |
+| Contacto confirmado (WhatsApp, Instagram, Facebook, web) | Hecho | Desde Brand Kit y `brand-tokens.json` |
 
 ## Pendientes de contenido real
 
 | Elemento | Estado |
 |---|---|
-| Logo aprobado (SVG/PNG, versiones clara y oscura) | Bloqueado |
-| Fotografías de producto y editoriales | Bloqueado |
-| Textos de marca (hero, bloque editorial) | Pendiente — aprobar los provisionales |
+| Logo aprobado — PNG negro y blanco | Hecho (recibido) |
+| Logo en SVG / vectorial | Pendiente — solo hay PNG |
+| Logo vino | Pendiente — no existe variante |
+| Versión canónica del logo negro | Hecho — decidido: logo negro espaciado (Brand Kit “Logo negro original”) |
+| Aprobación del monograma M (favicon, icono) | Pendiente — propuesta pendiente de aprobación; `approved: false` |
+| Fotografías de producto y editoriales | Bloqueado — los PDF solo contienen muestras, no inventario |
+| Textos de marca | Parcial — frases oficiales aplicadas; párrafo editorial y textos de estado siguen provisionales |
+| PDFs de referencia fuera de `public/` | Hecho — movidos a `references/brand/pdf/`; verificado que no se sirven por URL |
+| Proporción de fotografía de producto | Hecho — decidido 4:5 |
 | Productos reales, SKU, precios, materiales, medidas | Pendiente |
 | Políticas de cuidados, envíos, cambios | Pendiente |
-| Datos de contacto (WhatsApp, correo, Instagram, ciudad) | Pendiente |
+| Datos de contacto: correo y ciudad | Pendiente (WhatsApp, Instagram, Facebook y web ya confirmados) |
 | Tipo de cada ubicación (bodega/custodia/vendedor/tienda) | Pendiente |
 | Guía de tallas | Pendiente |
 

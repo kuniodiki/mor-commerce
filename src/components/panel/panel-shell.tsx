@@ -56,7 +56,7 @@ export function PanelShell({ children }: { children: ReactNode }) {
       <aside className="sticky top-0 hidden h-dvh flex-col bg-ink text-ivory lg:flex">
         <div className="flex h-20 items-center px-6">
           <Link href="/panel" aria-label="Panel MÓR — inicio">
-            <Logo tone="light" size="sm" />
+            <Logo tone="light" size="sm" priority />
           </Link>
         </div>
         <nav aria-label="Panel" className="flex-1 space-y-0.5 px-3 py-4">
@@ -190,7 +190,7 @@ function TopBar() {
     <header className="sticky top-0 z-30 border-b border-ink/10 bg-surface/95 backdrop-blur">
       <div className="flex min-h-14 flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2 md:px-8">
         <Link href="/panel" className="lg:hidden" aria-label="Panel MÓR — inicio">
-          <Logo size="sm" className="h-7 px-2 [&>span:first-child]:text-base" />
+          <Logo size="xs" priority />
         </Link>
 
         <div className="ml-auto flex items-center gap-2 text-xs">

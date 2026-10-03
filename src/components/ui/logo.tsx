@@ -1,67 +1,69 @@
 import Image from "next/image";
-import { brandLogo } from "@/config/brand";
+import { brandLogos, type BrandImageAsset } from "@/config/brand";
 import { cn } from "@/lib/cn";
 
-export const LOGO_PENDING_LABEL = "LOGO MÓR — ARCHIVO FINAL PENDIENTE";
+type Tone = "dark" | "light";
+type Size = "xs" | "sm" | "md" | "lg";
+
+/** Altura del área visible del logo. El ancho se deriva de su proporción real. */
+const heights: Record<Size, string> = {
+  xs: "h-7",
+  sm: "h-9",
+  md: "h-12",
+  lg: "h-20",
+};
+
+/** Ancho aproximado de descarga para next/image (incluye el margen transparente). */
+const sizesAttr: Record<Size, string> = {
+  xs: "120px",
+  sm: "160px",
+  md: "220px",
+  lg: "360px",
+};
 
 /**
- * Logo de MÓR. Mientras `brandLogo` sea null muestra un marcador identificado.
- * El marcador NO es una propuesta de logo: es texto con la tipografía de
- * titulares dentro de un recuadro punteado que ocupa el mismo espacio.
- * Para sustituirlo, definir `brandLogo` en src/config/brand.ts.
+ * Logo oficial de MÓR (archivo original, sin reconstrucción tipográfica).
+ *
+ * - `tone="dark"`  → logo negro, para fondos claros (marfil/blanco).
+ * - `tone="light"` → logo blanco, para fondos oscuros (negro/vino).
+ *
+ * Los PNG originales tienen margen transparente amplio; se muestra solo el área
+ * del logo (`crop` en src/config/brand.ts) conservando la proporción exacta.
  */
 export function Logo({
   tone = "dark",
   size = "md",
+  priority,
   className,
 }: {
-  tone?: "dark" | "light";
-  size?: "sm" | "md" | "lg";
+  tone?: Tone;
+  size?: Size;
+  priority?: boolean;
   className?: string;
 }) {
-  const heights = { sm: "h-8", md: "h-10", lg: "h-16" } as const;
-
-  if (brandLogo) {
-    return (
-      <Image
-        src={brandLogo.src}
-        width={brandLogo.width}
-        height={brandLogo.height}
-        alt="MÓR"
-        priority
-        className={cn("w-auto", heights[size], className)}
-      />
-    );
-  }
+  const asset: BrandImageAsset = tone === "light" ? brandLogos.light : brandLogos.primary;
+  const { crop } = asset;
 
   return (
     <span
-      role="img"
-      aria-label={LOGO_PENDING_LABEL}
-      title={LOGO_PENDING_LABEL}
-      className={cn(
-        "relative inline-flex items-center justify-center border border-dashed px-3",
-        heights[size],
-        tone === "dark" ? "border-ink/40 text-ink" : "border-ivory/40 text-ivory",
-        className,
-      )}
+      className={cn("relative inline-block shrink-0 overflow-hidden align-middle", heights[size], className)}
+      style={{ aspectRatio: `${crop.width} / ${crop.height}` }}
     >
-      <span
-        className={cn(
-          "font-display font-medium leading-none tracking-[0.2em]",
-          size === "lg" ? "text-4xl" : size === "md" ? "text-2xl" : "text-xl",
-        )}
-      >
-        MÓR
-      </span>
-      <span
-        className={cn(
-          "absolute -bottom-[0.55rem] left-1/2 -translate-x-1/2 whitespace-nowrap px-1 text-[0.5rem] font-medium uppercase tracking-[0.14em]",
-          tone === "dark" ? "bg-ivory text-ink/60" : "bg-ink text-ivory/60",
-        )}
-      >
-        Logo pendiente
-      </span>
+      <Image
+        src={asset.src}
+        alt="MÓR joyería"
+        width={asset.width}
+        height={asset.height}
+        sizes={sizesAttr[size]}
+        priority={priority}
+        draggable={false}
+        className="absolute h-auto max-w-none select-none"
+        style={{
+          width: `${(asset.width / crop.width) * 100}%`,
+          left: `${(-crop.x / crop.width) * 100}%`,
+          top: `${(-crop.y / crop.height) * 100}%`,
+        }}
+      />
     </span>
   );
 }

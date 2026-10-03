@@ -7,6 +7,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { ProductImage } from "@/components/ui/image-placeholder";
 import { ProvisionalNote } from "@/components/ui/pending";
 import { isDemoMode } from "@/config/demo";
+import { siteConfig } from "@/config/site";
 import { getCategories, getPublishedProducts } from "@/lib/data/catalog";
 
 export default async function HomePage() {
@@ -24,8 +25,9 @@ export default async function HomePage() {
           <h1 className="mt-6 font-display text-display font-normal">
             Haz que el look sea <em className="text-wine">tuyo.</em>
           </h1>
-          <p className="mt-6 max-w-md text-base leading-relaxed text-ink/70">
-            Joyería seleccionada con personalidad, para quien elige cada pieza con intención.
+          {/* Frase oficial del Brand Kit */}
+          <p className="mt-6 max-w-md font-display text-2xl italic leading-snug text-ink/80 md:text-3xl">
+            Una pieza. Mucha personalidad.
           </p>
           <div className="mt-9 flex flex-col gap-3 sm:flex-row">
             <ButtonLink href="/colecciones" size="lg-caps">
@@ -35,7 +37,6 @@ export default async function HomePage() {
               Contacto
             </ButtonLink>
           </div>
-          {isDemoMode ? <ProvisionalNote className="mt-6 text-ink" /> : null}
         </div>
 
         <div className="relative md:col-span-6 lg:col-span-7">
@@ -50,11 +51,12 @@ export default async function HomePage() {
 
       {/* 2 · Categorías */}
       <section aria-labelledby="h-categorias" className="container-site py-16 md:py-24">
-        <div className="mb-10 flex items-end justify-between gap-6">
+        {/* Encabezado de sección: titular + línea vino fina (Brand Kit / catálogo) */}
+        <div className="mb-10 border-b border-wine/70 pb-5">
           <h2 id="h-categorias" className="font-display text-4xl md:text-5xl">
             Explora
           </h2>
-          <span aria-hidden className="mb-3 hidden h-px flex-1 bg-ink/15 md:block" />
+          <p className="mt-2 text-sm text-ink/65">Encuentra tu próxima pieza.</p>
         </div>
         <ul className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-6 lg:grid-cols-4">
           {categories.map((c, i) => (
@@ -75,15 +77,16 @@ export default async function HomePage() {
       </section>
 
       {/* 3 · Nueva colección */}
-      <section aria-labelledby="h-coleccion" className="bg-ink text-ivory">
+      {/* Campaña sobre vino (Brand Kit: "Vino — campaña y énfasis") */}
+      <section aria-labelledby="h-coleccion" className="bg-wine text-ivory">
         <div className="container-site grid gap-12 py-20 md:grid-cols-12 md:py-28">
           <div className="md:col-span-5 md:self-center">
             <span aria-hidden className="block h-px w-12 bg-gold" />
-            <p className="label-caps mt-6 text-ivory/55">Selección</p>
+            <p className="label-caps mt-6 text-ivory/65">Selección</p>
             <h2 id="h-coleccion" className="mt-4 font-display text-5xl leading-[1.02] md:text-6xl">
-              La primera colección de <span className="italic">MÓR</span>
+              La primera colección de MÓR
             </h2>
-            <p className="mt-6 max-w-md text-sm leading-relaxed text-ivory/70">
+            <p className="mt-6 max-w-md text-sm leading-relaxed text-ivory/80">
               Estamos preparando la primera selección. Cada pieza se presentará aquí con sus fotografías y
               detalles confirmados.
             </p>
@@ -92,20 +95,21 @@ export default async function HomePage() {
             </ButtonLink>
           </div>
           <div className="grid grid-cols-2 gap-3 sm:gap-5 md:col-span-7">
-            <ProductImage ratio="4/5" tone="ink" label="Colección · imagen 1" sizes="30vw" />
-            <ProductImage ratio="4/5" tone="ink" label="Colección · imagen 2" className="mt-12 md:mt-20" sizes="30vw" />
+            <ProductImage ratio="4/5" label="Colección · imagen 1" sizes="30vw" />
+            <ProductImage ratio="4/5" label="Colección · imagen 2" className="mt-12 md:mt-20" sizes="30vw" />
           </div>
         </div>
       </section>
 
       {/* 4 · Bloque editorial */}
       <section aria-labelledby="h-marca" className="container-site py-24 text-center md:py-36">
-        <span aria-hidden className="mx-auto block h-10 w-px bg-gold" />
+        <span aria-hidden className="mx-auto block h-10 w-px bg-wine" />
         <h2 id="h-marca" className="sr-only">
           Sobre MÓR
         </h2>
-        <p className="mx-auto mt-10 max-w-4xl font-display text-[2rem] leading-[1.15] md:text-5xl">
-          Piezas elegidas para acompañar tu forma de vestir, <em className="text-wine">no para imponerla.</em>
+        {/* Frase oficial del catálogo maestro */}
+        <p className="mx-auto mt-10 max-w-4xl font-display text-5xl leading-[1.05] md:text-7xl">
+          Combina <em className="text-wine">a tu manera.</em>
         </p>
         <p className="mx-auto mt-8 max-w-lg text-sm leading-relaxed text-ink/65">
           En MÓR seleccionamos joyería con carácter propio: piezas para combinar, superponer y hacer tuyas.
@@ -132,17 +136,17 @@ export default async function HomePage() {
       </section>
 
       {/* 6 · Contacto */}
-      <section aria-labelledby="h-contacto" className="border-t border-ink/10 bg-ivory-soft">
+      <section aria-labelledby="h-contacto" className="border-t border-wine/40">
         <div className="container-site grid gap-8 py-20 md:grid-cols-2 md:items-end md:py-24">
           <div>
-            <p className="label-caps text-wine">Atención personalizada</p>
+            <p className="label-caps text-wine">MÓR / Contacto</p>
             <h2 id="h-contacto" className="mt-4 font-display text-4xl leading-tight md:text-5xl">
-              ¿Buscas una pieza en particular?
+              Escríbenos con el nombre o SKU.
             </h2>
           </div>
           <div className="space-y-4 md:justify-self-end">
             <p className="max-w-sm text-sm leading-relaxed text-ink/70">
-              Escríbenos y te ayudamos a encontrarla.
+              WhatsApp · {siteConfig.contact.whatsappDisplay}
             </p>
             <WhatsAppButton message="Hola, me interesa conocer las piezas de MÓR." />
           </div>

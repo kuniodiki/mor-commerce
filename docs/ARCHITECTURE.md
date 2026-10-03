@@ -28,6 +28,8 @@ Futuro (Fase 2+): Supabase PostgreSQL, Auth y Storage. **Aún no instalado ni co
 
 ```
 docs/                       Plan maestro y documentación viva
+public/brand/logos/         Logos oficiales (únicos activos de marca públicos)
+references/brand/           Referencias internas: PDFs, tokens JSON, README, monogramas (propuesta). No públicas
 src/
   app/
     layout.tsx              Raíz: fuentes, metadata, lang es-MX
@@ -48,7 +50,7 @@ src/
     panel/                  Shell, contexto demo, ui compacta, scope por rol
       views/                Una vista por pantalla
       pos/                  POS: carrito (reducer), hoja de variante, diálogo demo
-  config/                   site (contacto, navegación), brand (logo), demo (flag), panel-nav
+  config/                   site (contacto, navegación), brand (activos de marca), demo (flag), panel-nav
   data/
     categories.ts           Categorías reales
     locations.ts            Ubicaciones previstas (Poza Rica, Puebla, Xalapa)

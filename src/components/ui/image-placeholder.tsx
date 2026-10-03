@@ -14,7 +14,7 @@ const ratios: Record<Ratio, string> = {
 
 /**
  * Espacio de fotografía con proporción reservada.
- * Sin `src` muestra un marcador MÓR ("Fotografía pendiente"). Al tener la
+ * Sin `src` muestra un marcador "Fotografía pendiente". Al tener la
  * fotografía real basta con pasar `src` y `alt`: el layout no cambia.
  */
 export function ProductImage({
@@ -52,12 +52,8 @@ export function ProductImage({
           aria-label={`Fotografía pendiente${label ? `: ${label}` : ""}`}
           className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center"
         >
-          {/* Marco interior fino: detalle de marca, no simula producto */}
-          <span aria-hidden className="pointer-events-none absolute inset-3 border border-current opacity-25" />
-          <span aria-hidden className="h-px w-8 bg-gold" />
-          <span aria-hidden className="font-display text-2xl tracking-[0.3em] opacity-80">
-            MÓR
-          </span>
+          {/* Línea fina: separador de marca (Brand Kit: "línea vino como separación fina") */}
+          <span aria-hidden className={cn("h-px w-10", tone === "ivory" ? "bg-wine/60" : "bg-current opacity-60")} />
           <span className="label-caps text-[0.625rem] opacity-90">Fotografía pendiente</span>
           {label ? <span className="max-w-[14rem] text-[0.6875rem] opacity-80">{label}</span> : null}
         </div>
