@@ -59,6 +59,7 @@ export const demoProducts: Product[] = seeds.map((s, i) => ({
   status: "activo",
   published: true,
   material: null,
+  finish: null,
   measurements: null,
   careNotes: null,
   unit: s.unit,

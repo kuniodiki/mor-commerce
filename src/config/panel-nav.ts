@@ -1,4 +1,4 @@
-import type { Permission } from "@/lib/permissions";
+import type { Permission } from "@/lib/roles";
 
 export type PanelIcon =
   | "home"

@@ -12,6 +12,8 @@
  */
 
 export type ID = string;
+// Nota: la base (Supabase) usa valores técnicos en inglés; la conversión vive
+// en src/lib/supabase/mappers.ts. Contrato de base: src/types/database.types.ts.
 export type ISODateTime = string;
 /** Importe en centavos MXN (entero). */
 export type Cents = number;
@@ -82,6 +84,8 @@ export interface Product {
   published: boolean;
   /** Atributos comerciales. `null` = pendiente de documentar; nunca inventar. */
   material: string | null;
+  /** Acabado confirmado (campo "Acabado" de la ficha aprobada). */
+  finish: string | null;
   measurements: string | null;
   careNotes: string | null;
   /** Unidad de inventario (ej. aretes se venden por "par"). */

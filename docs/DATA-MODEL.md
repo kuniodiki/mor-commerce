@@ -1,7 +1,63 @@
-# MÓR Commerce — Modelo de datos (futuro)
+# MÓR Commerce — Modelo de datos
 
-Contrato TypeScript: [`src/types/domain.ts`](../src/types/domain.ts).
-Reglas de negocio: `docs/MOR-PLAN.md §6–7`. **Nada de esto está implementado en base de datos todavía** (Fase 2+).
+Contratos:
+- Base de datos: `supabase/migrations/*.sql` (fuente de verdad del esquema).
+- Tipos de base: [`src/types/database.types.ts`](../src/types/database.types.ts) (regenerar con `npm run db:types`).
+- Tipos de dominio (UI): [`src/types/domain.ts`](../src/types/domain.ts); conversión en `src/lib/supabase/mappers.ts`.
+
+Reglas de negocio: `docs/MOR-PLAN.md §6–7`. Seguridad por tabla: [`docs/SECURITY.md`](SECURITY.md).
+
+## Implementado en Fase 2 (migraciones versionadas)
+
+> Estado: aplicadas al proyecto Supabase de desarrollo (`supabase migration list --linked`: local = remoto, 6 migraciones).
+> Tipos regenerados desde esa base (`npm run db:types:linked`).
+
+| Migración | Contenido |
+|---|---|
+| `20261003120000_identity_and_locations.sql` | esquema `private`, enums `app_role`/`location_type`, `profiles`, `locations`, `user_locations`, funciones de autorización, trigger de alta de perfil, RPC `admin_update_profile` y `admin_set_user_locations` |
+| `20261003120100_catalog.sql` | enums `product_status`/`product_unit`, `categories`, `collections`, `products`, `product_variants`, `product_images`, `private.variant_costs`, reglas de publicación, RPC de costos |
+| `20261003120200_storage.sql` | buckets `product-images` (público) y `private-files` (privado) + políticas en `storage.objects` |
+| `20261003120300_reference_data.sql` | categorías iniciales y ubicaciones Poza Rica / Puebla / Xalapa (datos reales, idempotente) |
+| `20261003130000_catalog_admin_rpcs.sql` | RPC atómicas del editor: `admin_set_primary_image`, `admin_reorder_product_images` |
+| `20261003140000_user_admin.sql` | Gestión de usuarios: `admin_list_users`, `admin_update_user_access`, `admin_provision_invited_user`; endurece `admin_update_profile` y `admin_set_user_locations` (sin asignar `admin`, sin tocar admins ni a uno mismo, ubicaciones válidas) |
+
+### Enums (valores técnicos en inglés; etiquetas en español en la UI)
+
+| Enum | Valores | Dominio (UI) |
+|---|---|---|
+| `app_role` | `admin`, `operation`, `seller` | `admin`, `operacion`, `vendedor` |
+| `location_type` | `warehouse`, `custody`, `seller`, `store` | `bodega`, `custodia`, `vendedor`, `tienda` |
+| `product_status` | `draft`, `active`, `archived` | `borrador`, `activo`, `archivado` |
+| `product_unit` | `piece`, `pair`, `set` | `pieza`, `par`, `juego` |
+
+### Tablas
+
+| Tabla | Columnas clave | Restricciones |
+|---|---|---|
+| `profiles` | `id` (= `auth.users.id`), `display_name`, `role`, `active`, timestamps | Sin contraseñas ni correos (viven en `auth.users`). Alta automática como `seller` inactivo; invitación → `admin_provision_invited_user` |
+| `locations` | `id`, `code` (único, `PZR`…), `name`, `type` (null = por definir), `active` | No implica local físico |
+| `user_locations` | `user_id`, `location_id`, `can_receive` | PK compuesta. Fuente de autorización por ubicación |
+| `categories` | `id`, `slug` (único), `name`, `description`, `sort_order`, `active` | slug kebab-case |
+| `collections` | `id`, `slug` (único), `name`, `description`, `published` | |
+| `products` | `id`, `code` (segmento SKU, único), `name`, `slug` (único), `description`, `category_id`, `collection_id`, `status`, `published`, `published_at`, `material`, `finish`, `measurements`, `care_notes`, `unit` | `published ⇒ status = active`; publicar exige variante con precio + imagen principal |
+| `product_variants` | `id`, `product_id`, `sku` (**UNIQUE**), `finish`, `size`, `price_cents`, `min_stock`, `active`, `sort_order` | `price_cents` null o > 0; formato de SKU |
+| `product_images` | `id`, `product_id`, `variant_id`, `storage_path` (único), `alt`, `sort_order`, `is_primary` | una principal por producto |
+| `private.variant_costs` | `variant_id`, `cost_cents`, `updated_at`, `updated_by` | Fuera de la Data API |
+
+### Dinero
+
+`bigint` en **centavos MXN** en PostgreSQL (`*_cents`), `number` entero en TypeScript (`Cents`), y los
+formularios convierten pesos ↔ centavos en la frontera. `null` = “Precio por confirmar”. Nunca `float`, nunca `$0`.
+
+### Fuera de Fase 2 (sin tablas todavía)
+
+Proveedores, compras, recepciones, saldos y movimientos de inventario, ventas, pagos, transferencias,
+devoluciones, clientes y auditoría: diseño abajo, implementación en Fases 3–5. La variante ya está preparada para
+stock (`min_stock`) y para referencia de proveedor (tabla `supplier_products` futura con `variant_id`).
+
+---
+
+# Diseño completo (referencia para Fases 3–5)
 
 ## Convenciones
 

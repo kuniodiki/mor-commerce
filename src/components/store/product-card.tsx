@@ -11,7 +11,7 @@ export function ProductCard({ product, priority }: { product: PublicProduct; pri
     <Link href={`/producto/${product.slug}`} className="group block">
       <div className="relative">
         <ProductImage
-          src={primary?.storagePath}
+          src={primary?.url}
           alt={primary?.alt ?? product.name}
           label={product.category.name}
           priority={priority}

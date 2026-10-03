@@ -2,15 +2,19 @@
 
 import { Plus, Search } from "lucide-react";
 import { useState } from "react";
+import Link from "next/link";
 import { Badge, DemoBadge } from "@/components/ui/badge";
+import { buttonClasses } from "@/components/ui/button";
 import { formatMoney } from "@/lib/format";
 import { usePanel } from "../panel-context";
 import { NextPhaseButton, PageHeader, Surface, Table, td, th } from "../ui";
 
 export function ProductsView() {
-  const { data, can } = usePanel();
+  const { data, can, mode } = usePanel();
+  const isLive = mode === "live";
   const [query, setQuery] = useState("");
-  const showCost = can("costs.view");
+  // En modo real los costos nunca se envían al navegador (Fase 3: RPC admin).
+  const showCost = !isLive && can("costs.view");
   const q = query.trim().toLowerCase();
 
   const rows = data.variants.filter(
@@ -23,14 +27,20 @@ export function ProductsView() {
         title="Productos"
         description={
           <span className="inline-flex flex-wrap items-center gap-2">
-            {data.products.length} productos · {data.variants.length} variantes con SKU <DemoBadge />
+            {data.products.length} productos · {data.variants.length} variantes con SKU {isLive ? null : <DemoBadge />}
           </span>
         }
         actions={
           can("catalog.manage") ? (
-            <NextPhaseButton variant="primary" icon={<Plus aria-hidden className="size-4" />}>
-              Nuevo producto
-            </NextPhaseButton>
+            isLive ? (
+              <Link href="/panel/productos/nuevo" className={buttonClasses("primary", "sm")}>
+                <Plus aria-hidden className="size-4" /> Nuevo producto
+              </Link>
+            ) : (
+              <NextPhaseButton variant="primary" icon={<Plus aria-hidden className="size-4" />}>
+                Nuevo producto
+              </NextPhaseButton>
+            )
           ) : null
         }
       />
@@ -47,7 +57,9 @@ export function ProductsView() {
         />
       </label>
 
-      <Surface flush>
+      {isLive && can("catalog.manage") ? <AdminProductList query={q} /> : null}
+
+      <Surface flush title={isLive && can("catalog.manage") ? "Variantes y SKU" : undefined}>
         <Table minWidth={showCost ? "48rem" : "40rem"}>
           <thead>
             <tr>
@@ -55,7 +67,7 @@ export function ProductsView() {
               <th className={th}>SKU</th>
               <th className={th}>Variante</th>
               <th className={th}>Categoría</th>
-              <th className={`${th} text-right`}>Precio demo</th>
+              <th className={`${th} text-right`}>{isLive ? "Precio" : "Precio demo"}</th>
               {showCost ? <th className={`${th} text-right`}>Costo demo</th> : null}
               <th className={th}>Estado</th>
             </tr>
@@ -72,7 +84,7 @@ export function ProductsView() {
                   <td className={`${td} text-right tabular-nums text-ink/70`}>{formatMoney(v.unitCostCents)}</td>
                 ) : null}
                 <td className={td}>
-                  <Badge tone="info">Demo</Badge>
+                  {isLive ? <Badge tone="neutral">Variante</Badge> : <Badge tone="info">Demo</Badge>}
                 </td>
               </tr>
             ))}
@@ -92,5 +104,41 @@ export function ProductsView() {
         </p>
       ) : null}
     </>
+  );
+}
+
+const STATUS_TONE = { activo: "success", borrador: "warning", archivado: "neutral" } as const;
+const STATUS_LABEL = { activo: "Activo", borrador: "Borrador", archivado: "Archivado" } as const;
+
+/** Lista de productos para administración (modo real). */
+function AdminProductList({ query }: { query: string }) {
+  const { data } = usePanel();
+  const products = data.products.filter((p) => !query || p.name.toLowerCase().includes(query));
+  return (
+    <Surface flush title={`Productos (${products.length})`} className="mb-6">
+      <ul className="divide-y divide-ink/5">
+        {products.map((p) => (
+          <li key={p.id}>
+            <Link href={`/panel/productos/${p.id}`} className="flex items-center justify-between gap-3 px-4 py-3 text-sm hover:bg-ink/[0.02]">
+              <span className="min-w-0">
+                <span className="block truncate font-medium">{p.name}</span>
+                <span className="block text-xs text-ink/55">
+                  {p.categoryName} · {p.variantCount} {p.variantCount === 1 ? "variante" : "variantes"} · {formatMoney(p.priceCents)}
+                </span>
+              </span>
+              <span className="flex shrink-0 flex-wrap justify-end gap-1">
+                <Badge tone={STATUS_TONE[p.status as keyof typeof STATUS_TONE] ?? "neutral"}>
+                  {STATUS_LABEL[p.status as keyof typeof STATUS_LABEL] ?? p.status}
+                </Badge>
+                {p.published ? <Badge tone="wine">Publicado</Badge> : null}
+              </span>
+            </Link>
+          </li>
+        ))}
+        {products.length === 0 ? (
+          <li className="px-4 py-10 text-center text-sm text-ink/55">Todavía no hay productos. Crea el primero como borrador.</li>
+        ) : null}
+      </ul>
+    </Surface>
   );
 }

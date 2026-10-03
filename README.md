@@ -13,8 +13,8 @@ Especificación principal: [`docs/MOR-PLAN.md`](docs/MOR-PLAN.md).
 
 ## Stack
 
-Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · lucide-react.
-Preparado para Supabase (PostgreSQL, Auth, Storage) en Fase 2.
+Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · lucide-react ·
+Supabase (PostgreSQL, Auth, Storage) vía `@supabase/ssr` — Fase 2 en curso.
 
 ## Instalar
 
@@ -24,7 +24,7 @@ Requisitos: Node.js ≥ 20.9 y npm.
 npm install
 ```
 
-Opcional: `cp .env.example .env.local` (no es necesario para la demo local).
+Para la demo no hace falta configurar nada. Para Supabase ver “Supabase (desarrollo)” más abajo.
 
 ## Ejecutar
 
@@ -54,13 +54,40 @@ Con `npm run dev` el **modo demo** está activo:
 - POS: el flujo completo funciona en pantalla, pero **confirmar no registra ninguna venta ni modifica inventario**.
 - “Vista de rol” en el panel: previsualiza la interfaz por rol. **No es seguridad.**
 
-Control: `NEXT_PUBLIC_DEMO_MODE=true|false`. Sin definir → activo en `dev`, inactivo en `build/start`
-(la web muestra estados vacíos y `/panel` indica que el acceso llega en Fase 2).
+Control: `NEXT_PUBLIC_DATA_SOURCE=demo|supabase|none` (ver `docs/ARCHITECTURE.md`). Sin definir:
+`supabase` si está configurado; si no, `demo` en `dev` y `none` en `build/start`. Nunca se mezclan.
+
+## Supabase (desarrollo)
+
+Solo un proyecto de **desarrollo**; nunca producción. Detalles de seguridad en `docs/SECURITY.md`.
+
+1. Crear `.env.local` a partir de `.env.example` con `NEXT_PUBLIC_SUPABASE_URL`,
+   `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` (server-only) y `MOR_SUPABASE_ENV=development`.
+2. Aplicar migraciones:
+   - Nube: `npx supabase login` → `npx supabase link --project-ref <ref>` → `npm run db:push`
+   - Local (Docker Desktop): `npm run db:start` (aplica migraciones) → copiar URL y claves que imprime.
+3. Regenerar tipos: `npm run db:types:linked` (nube) o `npm run db:types` (local).
+4. Usuarios de prueba: `npm run test:users` (guarda contraseñas en `.env.test.local`, ignorado por git).
+5. Pruebas de seguridad, CRUD y usuarios: `npm run test:rls` (60/60).
+   Qué recibe cada rol y Server Actions directas: `npm run test:panel` con `npm run dev` en marcha (21/21).
+   Con Node 20 los scripts usan `--experimental-websocket` (ya incluido en npm scripts); se recomienda Node 22.
+6. `npm run dev` → `/panel` pedirá acceso.
+
+### Usuarios
+
+- **Invitar** (admin): Panel → Configuración → *Invitar usuario* → nombre, correo, Operación o Vendedor,
+  ubicaciones. La persona recibe un correo, crea su contraseña y entra con su rol.
+- **Asignar ubicaciones / cambiar rol / desactivar**: Configuración → *Gestionar acceso*. Desactivar quita el acceso
+  sin borrar la cuenta ni el historial.
+- **Administrador real o segundo admin**: procedimiento protegido por SQL del propietario (`docs/SECURITY.md`
+  §Administradores). El panel no crea administradores.
+- El correo integrado de Supabase solo entrega a direcciones del equipo; para invitar a cualquiera, configurar SMTP.
+- Las cuentas `*@mor-commerce.test` son exclusivamente de desarrollo (suites de prueba), no usuarios reales de MÓR.
 
 ## Qué todavía NO está conectado
 
-- Base de datos, Supabase Auth/RLS y Storage.
-- Inicio de sesión y autorización real (el panel es público en local).
+- Proyecto Supabase de desarrollo (el código, las migraciones y las pruebas están listos; falta conectarlo).
+- CRUD de catálogo e invitaciones desde el panel (Fase 2, tras conectar).
 - Ventas, compras, recepciones, transferencias y ajustes persistentes.
 - Fotografías reales, productos, textos y políticas definitivas (el logo oficial y el contacto confirmado ya están integrados; ver `docs/BRAND.md`).
 - Checkout online, pagos, CFDI, paqueterías.
@@ -76,7 +103,11 @@ src/components/  ui/ primitivas · store/ web · panel/ shell, vistas y POS
 src/config/      sitio, marca/logo, modo demo, navegación del panel
 src/data/        categorías y ubicaciones reales · demo/ datos de prueba
 src/lib/         acceso a datos, permisos, formato (MXN, fechas, SKU)
-src/types/       modelo de dominio
+src/types/       modelo de dominio + tipos de la base (database.types.ts)
+src/proxy.ts     refresco de sesión de Supabase en /panel
+supabase/        config.toml local + migraciones versionadas
+scripts/dev/     scripts de desarrollo (usuarios de prueba)
+tests/rls/       pruebas de seguridad directas contra Supabase
 ```
 
 Detalle en [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Progreso en [`docs/TASKS.md`](docs/TASKS.md).

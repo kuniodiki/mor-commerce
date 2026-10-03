@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ProductGrid } from "@/components/store/product-grid";
 import { DemoBadge } from "@/components/ui/badge";
+import { isDemoMode } from "@/config/demo";
 import { ProductImage } from "@/components/ui/image-placeholder";
 import { getPublishedCollections, getPublishedProducts } from "@/lib/data/catalog";
 
@@ -40,7 +41,7 @@ export default async function CollectionsPage() {
             <section key={collection.id} aria-labelledby={`h-${collection.slug}`}>
               <div className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-ink/10 pb-6">
                 <div>
-                  <DemoBadge />
+                  {isDemoMode ? <DemoBadge /> : null}
                   <h2 id={`h-${collection.slug}`} className="mt-3 font-display text-4xl md:text-5xl">
                     {collection.name}
                   </h2>

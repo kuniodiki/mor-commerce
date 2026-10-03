@@ -1,0 +1,3 @@
+-- MÓR Commerce · seed de DESARROLLO (solo `supabase db reset` local).
+-- Los datos de referencia reales (categorías, ubicaciones) viven en migraciones.
+-- Los usuarios y productos de prueba se crean con scripts/dev/*.mjs, nunca aquí.

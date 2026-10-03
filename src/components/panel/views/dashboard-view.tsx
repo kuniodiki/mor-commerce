@@ -5,12 +5,13 @@ import Link from "next/link";
 import { buttonClasses } from "@/components/ui/button";
 import { DemoBadge } from "@/components/ui/badge";
 import { formatDateTime, formatMoney } from "@/lib/format";
+import { ROLE_LABELS } from "@/lib/roles";
 import { usePanel } from "../panel-context";
 import { available, visibleInventory, visibleSales } from "../scope";
 import { NextPhaseButton, PageHeader, Stat, Surface } from "../ui";
 import { SaleStatusBadge, paymentLabel } from "./sales-view";
 
-export function DashboardView() {
+function DashboardViewDemo() {
   const { data, role, user, activeLocation, can, userName, locationName } = usePanel();
   const locIds = activeLocation ? [activeLocation.id] : [];
   const sales = visibleSales(data.sales, role, user?.id, user?.locationIds ?? []);
@@ -122,4 +123,53 @@ export function DashboardView() {
       </div>
     </>
   );
+}
+
+function DashboardViewLive() {
+  const { data, user, role, allowedLocations, can } = usePanel();
+  const byStatus = (status: string) => data.products.filter((p) => p.status === status).length;
+  const published = data.products.filter((p) => p.published).length;
+
+  return (
+    <>
+      <PageHeader title={`Hola, ${user?.name ?? ""}`} description={`${ROLE_LABELS[role]} · cuenta verificada`} />
+
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Stat label="Productos activos" value={byStatus("activo")} />
+        {can("catalog.manage") ? <Stat label="Borradores" value={byStatus("borrador")} /> : null}
+        <Stat label="Publicados en la web" value={published} />
+        <Stat label="Ubicaciones asignadas" value={allowedLocations.length} />
+      </div>
+
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <Surface title="Tus ubicaciones" flush>
+          <ul className="divide-y divide-ink/5">
+            {allowedLocations.map((l) => (
+              <li key={l.id} className="flex items-center justify-between px-4 py-3 text-sm">
+                <span className="font-medium">
+                  {l.name} <span className="font-mono text-xs text-ink/45">{l.code}</span>
+                </span>
+                <span className="text-xs text-ink/55">{l.status === "activa" ? "Activa" : "Inactiva"}</span>
+              </li>
+            ))}
+            {allowedLocations.length === 0 ? (
+              <li className="px-4 py-8 text-center text-sm text-ink/55">Sin ubicaciones asignadas.</li>
+            ) : null}
+          </ul>
+        </Surface>
+        <Surface title="Próximas fases">
+          <ul className="space-y-2 text-sm text-ink/70">
+            <li>Fase 3 · Compras, recepciones e inventario por ubicación.</li>
+            <li>Fase 4 · Punto de venta real y transferencias.</li>
+            <li>Fase 5 · Resúmenes y reportes.</li>
+          </ul>
+        </Surface>
+      </div>
+    </>
+  );
+}
+
+export function DashboardView() {
+  const { mode } = usePanel();
+  return mode === "live" ? <DashboardViewLive /> : <DashboardViewDemo />;
 }
