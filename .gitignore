@@ -1,0 +1,49 @@
+# dependencias
+/node_modules
+/.pnp
+.pnp.*
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+/build
+
+# misc
+.DS_Store
+Thumbs.db
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# variables de entorno y secretos (solo se versiona el ejemplo)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+supabase/.temp/
+supabase/.branches/
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# configuración local de editores / herramientas
+.claude/settings.local.json
+.vscode/
+.idea/
+*.log
+*.tmp
+*.swp

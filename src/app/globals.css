@@ -1,0 +1,105 @@
+@import "tailwindcss";
+
+/*
+ * MÓR — tokens de diseño.
+ * Única fuente de colores, tipografías, radios, sombras y estados.
+ * Documentados en docs/BRAND.md. No repetir valores hex en componentes:
+ * usar las utilidades generadas (bg-ivory, text-wine, border-ink/10…).
+ */
+@theme {
+  /* Paleta de marca aprobada */
+  --color-ivory: #e7e6e4;
+  --color-ink: #000000;
+  --color-wine: #5e1f2d;
+  --color-gold: #d4af37;
+
+  /* Derivados funcionales (no son colores de marca nuevos) */
+  --color-ivory-soft: #f2f1ef; /* superficie clara del panel / tarjetas */
+  --color-wine-deep: #4a1824; /* hover/pressed de acciones en vino */
+  --color-ink-soft: #1a1a1a; /* superficies negras elevadas */
+  --color-surface: #fafaf9; /* superficie de trabajo del panel (tablas, formularios) */
+
+  /* Estados (siempre acompañados de texto/ícono, nunca solo color) */
+  --color-success: #2f5d46;
+  --color-warning: #7a5c0f;
+  --color-danger: #a23a2c;
+  --color-info: #33475b;
+
+  /* Tipografía */
+  --font-display: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  --font-sans: var(--font-montserrat), "Montserrat", system-ui, sans-serif;
+
+  /* Escala editorial adicional */
+  --text-display: clamp(2.75rem, 7vw + 0.5rem, 6.5rem);
+  --text-display--line-height: 0.95;
+  --tracking-label: 0.18em;
+
+  /* Radios: la marca es sobria; casi sin redondeo */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+
+  /* Sombras */
+  --shadow-panel: 0 1px 2px rgb(0 0 0 / 0.06), 0 0 0 1px rgb(0 0 0 / 0.06);
+  --shadow-sheet: 0 -8px 32px rgb(0 0 0 / 0.18);
+
+  /* Layout */
+  --spacing-gutter: 1rem;
+  --container-site: 84rem;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-ivory);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+
+  ::selection {
+    background-color: var(--color-wine);
+    color: var(--color-ivory);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-wine);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Etiqueta editorial en mayúsculas espaciadas */
+  .label-caps {
+    font-family: var(--font-sans);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+
+  .container-site {
+    width: 100%;
+    max-width: var(--container-site);
+    margin-inline: auto;
+    padding-inline: var(--spacing-gutter);
+  }
+
+  @media (min-width: 768px) {
+    .container-site {
+      padding-inline: 2.5rem;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
