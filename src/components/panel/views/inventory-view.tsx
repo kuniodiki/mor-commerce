@@ -6,9 +6,9 @@ import { Badge, DemoBadge } from "@/components/ui/badge";
 import { usePanel } from "../panel-context";
 import { RequirePermission } from "../require-permission";
 import { available } from "../scope";
-import { NextPhaseButton, PageHeader, Surface, Table, td, th } from "../ui";
+import { NextPhaseButton, PageHeader, PhasePending, Surface, Table, td, th } from "../ui";
 
-export function InventoryView() {
+function InventoryViewDemo() {
   const { data, activeLocation, can } = usePanel();
   const [query, setQuery] = useState("");
   const q = query.trim().toLowerCase();
@@ -151,4 +151,16 @@ function StockLevel({ value, min }: { value: number; min: number | null }) {
       <StockBadge value={value} min={min} />
     </div>
   );
+}
+
+export function InventoryView() {
+  const { mode } = usePanel();
+  if (mode === "live") {
+    return (
+      <PhasePending title="Inventario" phase="Fase 3">
+        Existencias por ubicación, recepciones y movimientos llegan en la Fase 3.
+      </PhasePending>
+    );
+  }
+  return <InventoryViewDemo />;
 }

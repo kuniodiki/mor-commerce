@@ -1,17 +1,33 @@
 /**
- * Modo demo: habilita "Datos de prueba" para revisión local.
+ * Origen de datos de la aplicación. NUNCA se mezclan fuentes.
  *
- * - NEXT_PUBLIC_DEMO_MODE=true  → activo siempre.
- * - NEXT_PUBLIC_DEMO_MODE=false → inactivo siempre.
- * - Sin definir → activo solo en desarrollo (`next dev`).
+ *   demo      → datos ficticios de src/data/demo ("Datos de prueba"). Panel sin login.
+ *   supabase  → Supabase (desarrollo): Auth real, RLS, catálogo real.
+ *   none      → sin datos: web con estados vacíos, panel indica conexión pendiente.
  *
- * Con el modo demo inactivo la web muestra estados vacíos y el panel
- * indica que la conexión a datos reales está pendiente (Fase 2).
+ * Se elige con NEXT_PUBLIC_DATA_SOURCE. Si no se define:
+ *   - Supabase configurado (URL + publishable key) → "supabase"
+ *   - `next dev` sin Supabase                      → "demo"
+ *   - build/start de producción sin Supabase       → "none"
  */
-const flag = process.env.NEXT_PUBLIC_DEMO_MODE;
+export type DataSource = "demo" | "supabase" | "none";
 
-export const isDemoMode: boolean =
-  flag === "true" ? true : flag === "false" ? false : process.env.NODE_ENV !== "production";
+const explicit = process.env.NEXT_PUBLIC_DATA_SOURCE;
+const supabaseConfigured = Boolean(
+  process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+);
+
+export const dataSource: DataSource =
+  explicit === "demo" || explicit === "supabase" || explicit === "none"
+    ? explicit
+    : supabaseConfigured
+      ? "supabase"
+      : process.env.NODE_ENV !== "production"
+        ? "demo"
+        : "none";
+
+export const isDemoMode = dataSource === "demo";
+export const isSupabaseMode = dataSource === "supabase";
 
 export const DEMO_LABEL = "Datos de prueba";
 export const DEMO_MODE_LABEL = "MODO DEMO — DATOS DE PRUEBA";

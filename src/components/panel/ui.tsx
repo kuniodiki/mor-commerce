@@ -123,3 +123,20 @@ export function Table({ children, minWidth = "40rem" }: { children: ReactNode; m
 
 export const th = "whitespace-nowrap border-b border-ink/10 px-4 py-2.5 text-xs font-medium text-ink/55";
 export const td = "whitespace-nowrap border-b border-ink/5 px-4 py-3";
+
+/**
+ * Sección operativa que todavía no existe con datos reales (modo supabase).
+ * Nunca muestra datos ficticios ni simula operaciones.
+ */
+export function PhasePending({ title, phase, children }: { title: string; phase: string; children?: ReactNode }) {
+  return (
+    <>
+      <PageHeader title={title} />
+      <Surface>
+        <EmptyState icon={<Clock className="size-7" />} title={`Disponible en la ${phase}`}>
+          {children}
+        </EmptyState>
+      </Surface>
+    </>
+  );
+}

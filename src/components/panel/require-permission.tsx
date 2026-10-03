@@ -2,7 +2,7 @@
 
 import { Lock } from "lucide-react";
 import type { ReactNode } from "react";
-import type { Permission } from "@/lib/permissions";
+import type { Permission } from "@/lib/roles";
 import { usePanel } from "./panel-context";
 import { EmptyState, Surface } from "./ui";
 

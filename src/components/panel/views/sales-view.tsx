@@ -9,7 +9,7 @@ import type { PaymentMethod } from "@/types/domain";
 import { usePanel } from "../panel-context";
 import { RequirePermission } from "../require-permission";
 import { visibleSales } from "../scope";
-import { PageHeader, Surface, Table, td, th } from "../ui";
+import { PageHeader, PhasePending, Surface, Table, td, th } from "../ui";
 
 export const paymentLabel: Record<PaymentMethod, string> = {
   efectivo: "Efectivo",
@@ -22,7 +22,7 @@ export function SaleStatusBadge({ status }: { status: "confirmada" | "cancelada"
   return status === "confirmada" ? <Badge tone="success">Confirmada</Badge> : <Badge tone="danger">Cancelada</Badge>;
 }
 
-export function SalesView() {
+function SalesViewDemo() {
   const { data, role, user, userName, locationName, can } = usePanel();
   const sales = visibleSales(data.sales, role, user?.id, user?.locationIds ?? []);
   const scope = can("sales.view_all")
@@ -105,4 +105,16 @@ export function SalesView() {
       </p>
     </RequirePermission>
   );
+}
+
+export function SalesView() {
+  const { mode } = usePanel();
+  if (mode === "live") {
+    return (
+      <PhasePending title="Ventas" phase="Fase 4">
+        El registro de ventas con validación en servidor e inventario llega en la Fase 4.
+      </PhasePending>
+    );
+  }
+  return <SalesViewDemo />;
 }

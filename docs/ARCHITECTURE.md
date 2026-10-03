@@ -16,9 +16,12 @@ contenido siguen sin conocerse; la migración/sustitución queda pendiente (ver 
 | TypeScript | 5.x (strict) | Contratos de dominio tipados |
 | Tailwind CSS | 4.x | Tokens vía `@theme` en CSS |
 | lucide-react | 1.x | Íconos del panel |
+| @supabase/supabase-js | 2.117 | Cliente de Supabase |
+| @supabase/ssr | 0.12 | Sesión por cookies en App Router |
+| supabase (CLI, dev) | 2.119 | Migraciones, base local, tipos |
 | Node | ≥ 20.9 (probado con 20.19.4) | Requisito de Next 16 |
 
-Futuro (Fase 2+): Supabase PostgreSQL, Auth y Storage. **Aún no instalado ni conectado.**
+Supabase PostgreSQL, Auth y Storage: integrados en código (Fase 2). Conexión a un proyecto de desarrollo pendiente.
 
 > Next 16 trae cambios respecto a versiones anteriores (`params` es `Promise`, helpers
 > globales `PageProps`/`LayoutProps`, `middleware` → `proxy`). Ver `AGENTS.md`: consultar
@@ -72,10 +75,8 @@ src/
    en Fase 2 consultará Supabase sin cambiar los componentes.
 4. **Proyección pública.** La tienda recibe `PublicProduct` (sin costos, sin stock por ubicación,
    sin vendedores). Los precios demo **no** se exponen en la web: se muestra “Precio por confirmar”.
-5. **Modo demo explícito** (`src/config/demo.ts`):
-   - `NEXT_PUBLIC_DEMO_MODE=true|false` lo fuerza; sin definir → activo en `next dev`, inactivo en `next build`.
-   - Sin demo: la web muestra estados vacíos y `/panel` muestra “acceso en Fase 2”.
-   - Con demo: franja “Datos de prueba” en la web, franja “MODO DEMO — DATOS DE PRUEBA” en el panel, `robots: disallow /`.
+5. **Origen de datos explícito** (`src/config/demo.ts`, `NEXT_PUBLIC_DATA_SOURCE`): `demo`, `supabase` o `none`;
+   nunca mezclados. En demo: franja “Datos de prueba” y `robots: disallow /`. Detalle en “Integración Supabase”.
 6. **Sin persistencia falsa.** El carrito del POS vive en memoria (`useReducer`). No se usa
    localStorage para inventario, ventas ni permisos. Confirmar venta muestra “no se registró”.
 7. **Vista de rol (demo).** El selector del panel cambia rol/ubicación en memoria para revisar
@@ -94,21 +95,76 @@ src/
 | `/producto/[slug]` | SSG (demo) / 404 | Galería 4:5, variantes, datos pendientes |
 | `/cuidados`, `/envios`, `/cambios` | Estáticas | Estructura editable con “Contenido pendiente” |
 | `/contacto` | Estática | Datos “Por confirmar”, WhatsApp configurable |
-| `/panel/*` | Estáticas (cliente) | Demo; ver TASKS |
+| `/panel/login` | Dinámica | Acceso con correo y contraseña (sin registro) |
+| `/panel/auth/confirm` | Route Handler | Verifica enlaces (token_hash / PKCE) |
+| `/panel/auth/callback` | Cliente | Acepta invitaciones con la plantilla estándar (sesión en `#`) |
+| `/panel/cuenta/contrasena` | Dinámica | Definir contraseña (requiere sesión) |
+| `/panel/*` (grupo `(app)`) | Dinámicas en modo supabase | Requieren sesión + perfil activo; demo sin login |
 
-## Preparación para Supabase (Fase 2)
+## Integración Supabase (Fase 2)
 
-1. Instalar `@supabase/supabase-js` y `@supabase/ssr` (versiones vigentes; revisar docs oficiales).
-2. Variables en `.env.local` (plantilla en `.env.example`). `SUPABASE_SERVICE_ROLE_KEY` solo en servidor.
-3. Migraciones SQL desde `docs/DATA-MODEL.md` (`supabase/migrations/`), con RLS por ubicación/propietario
-   y esquema separado para costos.
-4. Clientes: navegador (anon) y servidor (cookies) en `src/lib/supabase/`.
-5. `proxy.ts` (antes `middleware`) para refrescar sesión; verificación de sesión **en servidor** en `panel/layout.tsx`
-   y en cada operación.
-6. Reemplazar el cuerpo de `src/lib/data/*.ts` por consultas; los tipos de `src/types/domain.ts` son el contrato.
-7. Escrituras críticas (venta, recepción, transferencia, ajuste) como funciones RPC transaccionales e idempotentes.
-8. Fotografías: bucket público solo para imágenes publicadas; archivos privados aparte.
-9. Pruebas locales de Supabase pueden requerir Docker; si no está disponible, usar un proyecto de desarrollo separado. Nunca producción.
+Patrón oficial vigente de `@supabase/ssr` para Next.js 16 (App Router + `proxy.ts`). Ver `docs/SECURITY.md`.
+
+| Pieza | Archivo | Notas |
+|---|---|---|
+| Variables públicas | `src/lib/supabase/env.ts` | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` |
+| Cliente navegador | `src/lib/supabase/client.ts` | `createBrowserClient`; sesión en cookies |
+| Cliente servidor | `src/lib/supabase/server.ts` | `createServerClient` con `cookies()`; uno por request |
+| Cliente público | `createPublicClient()` en `server.ts` | Sin cookies → siempre `anon`; para la tienda |
+| Cliente admin | `src/lib/supabase/admin.ts` | `SUPABASE_SECRET_KEY`, `server-only`; solo tras `assertAdmin()` |
+| Proxy | `src/proxy.ts` + `src/lib/supabase/proxy.ts` | Solo `/panel/*`: refresca sesión (`getClaims`) y redirige sin sesión |
+| Sesión | `src/lib/auth/session.ts` | `requireStaff`, `requireAdmin`, `assertAdmin`, `guardPanelPage` |
+| Acciones | `src/lib/auth/actions.ts` | `signIn`, `signOut`, `updatePassword` (Server Actions) |
+| Rutas de acceso | `/panel/login`, `/panel/auth/confirm`, `/panel/cuenta/contrasena` | Sin registro público |
+| Datos públicos | `src/lib/data/catalog.ts` | demo / supabase (`anon`) / none |
+| Datos del panel | `src/lib/data/operations.ts` (demo) y `operations-live.ts` (Supabase, RLS) | Nunca carga costos |
+| Editor de catálogo | `src/lib/data/catalog-admin.ts`, `src/lib/catalog/admin-actions.ts`, `src/lib/catalog/parse.ts` | Server Actions con `assertAdmin()`; escritura con la sesión del admin (RLS) |
+| UI del editor | `src/components/panel/catalog/*`, rutas `/panel/productos/nuevo` y `/panel/productos/[id]` | `requireAdmin()` en servidor |
+| Usuarios (admin) | `src/lib/users/admin-users.ts` (directorio vía RPC), `src/lib/users/admin-actions.ts` (invitar, gestionar acceso), `src/components/panel/settings/*` | Admin API solo en `inviteUser` (servidor) |
+| Aceptar invitación | `/panel/auth/callback` (cliente, plantilla estándar) y `/panel/auth/confirm` (servidor, token_hash/PKCE) | |
+| Permisos de UI | `src/lib/roles.ts` (cliente) y `src/lib/permissions.ts` (server-only, matriz) | El cliente solo recibe los permisos de su rol |
+| Esquema | `supabase/migrations/*.sql` | Reconstruible desde el repo |
+| Config local | `supabase/config.toml` | `enable_signup = false`, contraseña mínima 10 |
+
+### Origen de datos (`src/config/demo.ts`)
+
+`NEXT_PUBLIC_DATA_SOURCE = demo | supabase | none`. Sin definir: `supabase` si hay URL + publishable key;
+si no, `demo` en desarrollo y `none` en producción. **Nunca se mezclan fuentes**: en modo `supabase` no aparece
+ningún dato demo, y en modo `demo` no se consulta Supabase.
+
+| | demo | supabase | none |
+|---|---|---|---|
+| Web pública | productos “Datos de prueba” | productos publicados reales | estados vacíos |
+| `/panel` | demo sin login, vista de rol | login real, perfil activo, RLS | aviso “sin fuente de datos” |
+| POS, ventas, inventario | demo | “Disponible en la Fase 3/4” | — |
+
+### Estructura del panel
+
+```
+src/app/panel/
+  layout.tsx              metadata + noindex (sin control de acceso)
+  login/                  acceso (público)
+  auth/confirm/route.ts   enlaces de invitación / recuperación
+  cuenta/contrasena/      definir contraseña (requiere sesión)
+  (app)/                  ÁREA PROTEGIDA: layout con requireStaff + guardPanelPage en cada página
+```
+
+### Tipos
+
+- `src/types/database.types.ts`: contrato de la base. Hoy escrito a mano a partir de las migraciones;
+  **regenerar** con `npm run db:types` (local) o `npm run db:types:linked` en cuanto haya base.
+- `src/types/domain.ts`: tipos de la UI (se conservan).
+- `src/lib/supabase/mappers.ts`: única frontera de conversión (p. ej. `operation` → `operacion`). Los componentes
+  nunca reciben filas crudas.
+
+### Pendientes técnicos de la integración
+
+- Node 20: `@supabase/supabase-js` avisa que dejará de soportarlo; recomendado Node 22 LTS (no se cambió).
+  Los scripts Node (`test:users`, `test:rls`) usan `--experimental-websocket` porque Node 20 no trae WebSocket
+  nativo; el servidor de Next funciona sin esa bandera (verificado contra la base real).
+- `priority` de `next/image` está deprecado en Next 16 (usar `preload`); sigue funcionando.
+- Subida de fotos: Server Action con FormData (`serverActions.bodySizeLimit = 8mb`), validación de tipo y tamaño en
+  servidor; ruta `productId/uuid.ext`. Si falla el registro en la tabla, se borra el archivo subido.
 
 ## Comandos
 
@@ -119,3 +175,10 @@ src/
 | `npm run typecheck` | `next typegen` + `tsc --noEmit` |
 | `npm run build` | Build de producción (demo inactivo salvo que se fuerce) |
 | `npm run check` | lint + typecheck + build |
+| `npm run db:start` / `db:stop` | Supabase local (requiere Docker Desktop) |
+| `npm run db:reset` | Recrea la base local desde `supabase/migrations` |
+| `npm run db:push` | Aplica migraciones al proyecto enlazado (`supabase link`) |
+| `npm run db:types` / `db:types:linked` | Regenera `src/types/database.types.ts` |
+| `npm run test:users` | Crea usuarios de prueba (exige `MOR_SUPABASE_ENV=development`) |
+| `npm run test:rls` | Pruebas de seguridad directas contra Supabase |
+| `npm run test:panel` | Qué HTML/RSC recibe cada rol (requiere servidor en marcha) |

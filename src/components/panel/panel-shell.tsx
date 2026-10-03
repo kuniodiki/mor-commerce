@@ -5,6 +5,7 @@ import {
   Boxes,
   ExternalLink,
   Home,
+  LogOut,
   MoreHorizontal,
   Receipt,
   Settings,
@@ -20,8 +21,9 @@ import { useState, type ReactNode } from "react";
 import { Logo } from "@/components/ui/logo";
 import { DEMO_MODE_LABEL } from "@/config/demo";
 import { panelNav, type PanelIcon } from "@/config/panel-nav";
+import { signOut } from "@/lib/auth/actions";
 import { cn } from "@/lib/cn";
-import { ROLE_LABELS } from "@/lib/permissions";
+import { ROLE_LABELS } from "@/lib/roles";
 import type { Role } from "@/types/domain";
 import { usePanel } from "./panel-context";
 
@@ -42,7 +44,7 @@ function isActive(pathname: string, href: string) {
 
 export function PanelShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const { can } = usePanel();
+  const { can, mode } = usePanel();
   const [moreAt, setMoreAt] = useState<string | null>(null);
   const moreOpen = moreAt === pathname;
 
@@ -87,9 +89,11 @@ export function PanelShell({ children }: { children: ReactNode }) {
       </aside>
 
       <div className="flex min-w-0 flex-col">
-        <div role="note" className="bg-wine px-4 py-1.5 text-center text-[0.6875rem] font-semibold tracking-[0.14em] text-ivory">
-          {DEMO_MODE_LABEL}
-        </div>
+        {mode === "demo" ? (
+          <div role="note" className="bg-wine px-4 py-1.5 text-center text-[0.6875rem] font-semibold tracking-[0.14em] text-ivory">
+            {DEMO_MODE_LABEL}
+          </div>
+        ) : null}
         <TopBar />
         <main id="contenido" className="flex-1 px-4 pb-28 pt-5 md:px-8 lg:pb-12">
           {children}
@@ -184,7 +188,7 @@ export function PanelShell({ children }: { children: ReactNode }) {
 }
 
 function TopBar() {
-  const { role, setRole, user, allowedLocations, activeLocation, setActiveLocationId } = usePanel();
+  const { mode, role, setRole, user, allowedLocations, activeLocation, setActiveLocationId } = usePanel();
 
   return (
     <header className="sticky top-0 z-30 border-b border-ink/10 bg-surface/95 backdrop-blur">
@@ -210,6 +214,7 @@ function TopBar() {
               ))}
             </select>
           </label>
+          {mode === "demo" ? (
           <label className="flex items-center gap-1.5">
             <span className="hidden text-ink/55 sm:inline">Vista de rol</span>
             <select
@@ -226,9 +231,20 @@ function TopBar() {
               ))}
             </select>
           </label>
+          ) : (
+            <form action={signOut}>
+              <button
+                type="submit"
+                className="inline-flex h-9 items-center gap-1.5 rounded-sm border border-ink/15 px-2.5 font-medium hover:border-ink/40"
+              >
+                <LogOut aria-hidden className="size-3.5" /> Salir
+              </button>
+            </form>
+          )}
         </div>
         <p className="w-full text-right text-[0.6875rem] text-ink/50 sm:w-auto">
-          {user?.name ?? "—"} · <span className="italic">usuario demo</span>
+          {user?.name ?? "—"} ·{" "}
+          {mode === "demo" ? <span className="italic">usuario demo</span> : ROLE_LABELS[role]}
         </p>
       </div>
     </header>

@@ -56,7 +56,7 @@ export default async function ProductPage(props: PageProps<"/producto/[slug]">) 
         <div className="lg:col-span-7">
           <div className="-mx-4 sm:mx-0">
             <ProductImage
-              src={gallery?.[0]?.storagePath}
+              src={gallery?.[0]?.url}
               alt={gallery?.[0]?.alt ?? product.name}
               label={`${product.name} · principal`}
               priority
@@ -66,7 +66,7 @@ export default async function ProductPage(props: PageProps<"/producto/[slug]">) 
           <ul className="mt-3 grid grid-cols-3 gap-3">
             {[1, 2, 3].map((n) => (
               <li key={n}>
-                <ProductImage src={gallery?.[n]?.storagePath} alt={gallery?.[n]?.alt} label={`Vista ${n + 1}`} sizes="20vw" />
+                <ProductImage src={gallery?.[n]?.url} alt={gallery?.[n]?.alt} label={`Vista ${n + 1}`} sizes="20vw" />
               </li>
             ))}
           </ul>
@@ -96,9 +96,7 @@ export default async function ProductPage(props: PageProps<"/producto/[slug]">) 
             <dl className="mt-8 divide-y divide-ink/10 border-y border-wine/40 text-sm">
               {/* Campos en el orden de la ficha "PRUEBA DISEÑO" */}
               <Detail term="Material">{product.material ?? <PendingValue />}</Detail>
-              <Detail term="Acabado">
-                <PendingValue />
-              </Detail>
+              <Detail term="Acabado">{product.finish ?? <PendingValue />}</Detail>
               <Detail term="Medidas / talla">{product.measurements ?? <PendingValue />}</Detail>
               <Detail term="Disponibilidad">
                 {product.available === null ? (

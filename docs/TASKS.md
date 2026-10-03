@@ -1,7 +1,7 @@
 # MÓR Commerce — Registro de progreso
 
 Estados: **Hecho** · **En progreso** · **Pendiente** · **Bloqueado**
-Última actualización: 2026-10-02 (Fase 1 — identidad cerrada con decisiones del propietario, sin commit).
+Última actualización: 2026-10-03 (Fase 2 completada; pendiente de commit).
 
 ## Resumen
 
@@ -9,7 +9,7 @@ Estados: **Hecho** · **En progreso** · **Pendiente** · **Bloqueado**
 |---|---|
 | 0 — Preparación | **Hecho** (con pendientes externos: auditoría del sitio actual y activos de marca) |
 | 1 — Web + UI + POS demo | **Hecho** · identidad con activos oficiales: **Hecho** (pendiente de commit) |
-| 2 — Base y acceso (Supabase, Auth, RLS) | **Pendiente — siguiente etapa** |
+| 2 — Base y acceso (Supabase, Auth, RLS) | **Hecho** (2026-10-03) — rama `feat/phase-2-supabase-auth`, pendiente de commit/merge; 81/81 pruebas |
 | 3–6 | Pendiente |
 
 ## Fase 0 — Preparación
@@ -71,18 +71,36 @@ Estados: **Hecho** · **En progreso** · **Pendiente** · **Bloqueado**
 | Tipo de cada ubicación (bodega/custodia/vendedor/tienda) | Pendiente |
 | Guía de tallas | Pendiente |
 
-## Fase 2 — Base y acceso (siguiente etapa, no iniciada)
+## Fase 2 — Base y acceso (**Hecho**, rama `feat/phase-2-supabase-auth`, pendiente de commit)
 
-| Tarea | Estado |
-|---|---|
-| Proyecto Supabase de desarrollo (separado de producción) | Pendiente |
-| Migraciones según DATA-MODEL | Pendiente |
-| Supabase Auth con invitación; `proxy.ts` + verificación en servidor | Pendiente |
-| Perfiles, roles, `user_locations`; impedir autoasignación de rol | Pendiente |
-| RLS por ubicación/propietario; esquema `private` para costos | Pendiente |
-| CRUD de catálogo/variantes/fotos (Storage) | Pendiente |
-| Pruebas de permisos con admin, operación Poza Rica y vendedor Puebla | Pendiente |
-| Sustituir `src/lib/data/*` por consultas reales | Pendiente |
+| Tarea | Estado | Notas |
+|---|---|---|
+| Rama de trabajo desde `6d6dd76` | Hecho | Commit pendiente de confirmación del propietario |
+| Dependencias `@supabase/supabase-js`, `@supabase/ssr`, `server-only`, CLI `supabase` (dev) | Hecho | |
+| Proyecto Supabase de **desarrollo** | Hecho | `nrrtcktcdvdmfwocoldb` (enlazado con `supabase link`) |
+| Migraciones (6) aplicadas | Hecho | local = remoto; reconstruible desde `supabase/migrations` |
+| Tipos `database.types.ts` | Hecho | Generados desde la base real |
+| RLS + grants + RPC admin + costos en `private` | Hecho y **probado** | `npm run test:rls` 60/60 |
+| Registro público desactivado | Hecho y **probado** | `signup_disabled` |
+| Usuarios de prueba (admin, operación PZR, vendedor PUE, inactivo) | Hecho | **Solo desarrollo**, no operativos. `npm run test:users`; `*@mor-commerce.test`; contraseñas en `.env.test.local` (ignorado) |
+| Escalamiento de privilegios (rol, activo, ubicaciones, escrituras protegidas, Storage) | Hecho y **probado** | |
+| Clientes navegador / servidor / público / admin server-only | Hecho | |
+| `src/proxy.ts` (refresco de sesión, redirección optimista) | Hecho y probado | Sin sesión `/panel/*` → `/panel/login` |
+| `requireStaff`/`requireAdmin` en layout y cada página | Hecho | |
+| Login, logout, confirmación de invitación, definir contraseña | Hecho | Login real verificado manualmente por el propietario |
+| Origen de datos demo / supabase / none | Hecho y probado | Con Supabase no aparece ningún dato demo |
+| Catálogo público desde Supabase (`anon`) | Hecho y probado | Categorías reales; producto demo → 404 |
+| CRUD admin: listar, crear borrador, editar, variantes, subir foto, ordenar, principal, activar/archivar, publicar/despublicar, borrar borrador | Hecho | Operaciones de base/Storage probadas (`catalog-crud.test.mjs`); UI verificada manualmente por el propietario |
+| Panel en modo real: Inicio, Productos, Configuración | Hecho | POS/Ventas/Inventario: “Disponible en la Fase 3/4” |
+| Configuración por rol (hallazgo de revisión): seller/operation solo “Mi cuenta”; matriz server-only | Hecho y **probado** | `npm run test:panel` 21/21 |
+| Gestión de usuarios (admin): directorio con correo, rol, estado, ubicaciones; cambiar rol/ubicaciones/estado con confirmación | Hecho y **probado** | RPC transaccionales; `user-admin.test.mjs` + Server Actions directas |
+| Invitación (Server Action + Admin API server-only, compensación si falla) | Hecho y **probado** | Validada de extremo a extremo con una invitación real (correo recibido, contraseña, acceso como operation) |
+| Aceptar invitación (plantilla estándar) → definir contraseña → panel | Hecho y **probado** | Validado manualmente por el propietario |
+| Crear/promover admin solo por procedimiento protegido (SQL del propietario) | Hecho | Documentado en `docs/SECURITY.md` |
+| Primer admin real | Hecho | Cuenta real promovida con el procedimiento protegido; verificada con RLS. Sin datos reales en el repo |
+| Contraseña mínima 10 en el Dashboard | Hecho | Verificado con `supabase config diff` |
+| SMTP propio (para invitar fuera del equipo de Supabase) | Opcional | Necesario antes de invitar a vendedores externos |
+| Node 22 LTS | Pendiente (decisión, no bloquea) | Ver pendientes técnicos |
 
 ## Fases 3–6
 Ver `docs/MOR-PLAN.md §8`. Compras/inventario (3), venta y transferencias reales (4), reportes y carga inicial (5), puesta en marcha (6).
@@ -91,6 +109,7 @@ Ver `docs/MOR-PLAN.md §8`. Compras/inventario (3), venta y transferencias reale
 
 | Tarea | Estado | Notas |
 |---|---|---|
+| Node 22 LTS (supabase-js avisa que Node 20 queda obsoleto) | Pendiente | No se cambió la versión |
 | Revisar 5 vulnerabilidades **high** de `npm audit` | Pendiente | Dependencias transitivas del scaffold. No se aplicó `npm audit fix --force` (forzaría cambios mayores de versión). Resolver antes de producción |
 
 ## Observaciones técnicas
