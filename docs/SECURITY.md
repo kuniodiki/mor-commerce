@@ -151,6 +151,29 @@ Solo Supabase Auth las guarda. El usuario define/cambia **su propia** contraseñ
 sesión) en `/panel/cuenta/contrasena` (“Mi cuenta → Cambiar contraseña”). Nunca pasan por nuestras tablas; ningún
 administrador puede verlas.
 
+## Recuperación de contraseña (“Olvidé mi contraseña”)
+
+1. `/panel/login` → “¿Olvidaste tu contraseña?” → `/panel/forgot-password` (solo pide el correo).
+2. Server Action `requestPasswordReset`: `supabase.auth.resetPasswordForEmail(correo, { redirectTo })` con el cliente de
+   servidor `@supabase/ssr` (flujo **PKCE**: el verificador queda en una cookie del navegador que pidió el enlace).
+   `redirectTo = NEXT_PUBLIC_SITE_URL + /panel/auth/recovery` (sin `NEXT_PUBLIC_SITE_URL`, el origen de la petición).
+   **Respuesta siempre neutra** exista o no la cuenta (“Si existe una cuenta asociada…”); los errores de Supabase solo
+   se registran en servidor, sin el correo. No se usa la Admin API.
+3. El correo (plantilla estándar `{{ .ConfirmationURL }}`) pasa por Supabase y vuelve a `/panel/auth/recovery?code=…`,
+   que canjea el código por una sesión (`exchangeCodeForSession`) y redirige a `/panel/reset-password` (sin tokens en
+   la URL final). También acepta `?token_hash=…&type=recovery` si algún día se personaliza la plantilla.
+4. `/panel/reset-password` exige en servidor una **sesión de recuperación**: método de autenticación más reciente del
+   JWT (`amr`, validado con `getClaims`) = `otp`/`recovery` y de hace ≤ 30 min. Un login normal (`amr = password`) no
+   puede usarla; para eso está “Mi cuenta → Cambiar contraseña”.
+5. Server Action `resetPassword`: mínimo 10 caracteres y confirmación igual → `supabase.auth.updateUser({ password })`
+   → `signOut({ scope: "global" })` (cierra la sesión de recuperación y cualquier otra sesión de la cuenta) → acceso
+   con “Tu contraseña se actualizó”. No queda una pantalla desde la que reenviar la operación.
+
+Limitaciones: el enlace debe abrirse en el **mismo navegador** que lo pidió (PKCE); en otro dispositivo aparece
+“enlace no válido” y basta con pedir otro. Supabase limita la frecuencia de correos de recuperación por cuenta y por
+hora; la app no revela si se alcanzó el límite (mensaje neutro). Las contraseñas nunca pasan por nuestras tablas ni
+por logs; ningún administrador puede verlas.
+
 ## Invitaciones
 
 Flujo (`inviteUser`, servidor):
@@ -272,6 +295,13 @@ validación); operation, seller e inactivo → “No tienes permiso”; rol `adm
 
 Bundle del navegador (`.next/static`, 42 archivos): no contiene el valor de la clave secreta, ni
 `SUPABASE_SECRET_KEY`, ni `createAdminClient`, ni nombres de RPC de usuarios.
+
+Recuperación de contraseña (`tests/e2e/password-recovery.test.mjs`, dentro de `npm run test:panel`): cuenta temporal
+`.test` creada y borrada en cada corrida; enlace real generado con `generateLink` (sin enviar correo) y abierto contra
+`/panel/auth/recovery`. Verifica: enlace en el login; correo existente e inexistente → respuesta idéntica; formato
+inválido; sin sesión y con sesión normal (`password`) → rechazado; enlace inválido → aviso; contraseña < 10 y
+confirmación distinta → rechazadas; cambio válido → redirige al acceso; la anterior deja de funcionar y la nueva sí;
+la sesión de recuperación usada no permite otro cambio; sin tokens en la página; `profiles` sin contraseñas.
 
 Verificaciones manuales del propietario en el navegador (2026-10-03):
 

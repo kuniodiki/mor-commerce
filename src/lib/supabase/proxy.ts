@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { isSupabaseConfigured, supabasePublishableKey, supabaseUrl } from "./env";
 
 /** Rutas del panel accesibles sin sesión. */
-const PUBLIC_PANEL_PATHS = ["/panel/login", "/panel/auth"];
+const PUBLIC_PANEL_PATHS = ["/panel/login", "/panel/auth", "/panel/forgot-password", "/panel/reset-password"];
 
 /**
  * Refresca la sesión de Supabase (cookies) y hace una comprobación OPTIMISTA:
