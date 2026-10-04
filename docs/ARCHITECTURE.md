@@ -98,6 +98,9 @@ src/
 | `/panel/login` | Dinámica | Acceso con correo y contraseña (sin registro) |
 | `/panel/auth/confirm` | Route Handler | Verifica enlaces (token_hash / PKCE) |
 | `/panel/auth/callback` | Cliente | Acepta invitaciones con la plantilla estándar (sesión en `#`) |
+| `/panel/forgot-password` | Dinámica | Pedir enlace de recuperación (respuesta neutra) |
+| `/panel/auth/recovery` | Route Handler | Canjea el enlace de recuperación (PKCE `code` / `token_hash`) |
+| `/panel/reset-password` | Dinámica | Nueva contraseña; exige sesión de recuperación reciente (`amr`) |
 | `/panel/cuenta/contrasena` | Dinámica | Definir contraseña (requiere sesión) |
 | `/panel/*` (grupo `(app)`) | Dinámicas en modo supabase | Requieren sesión + perfil activo; demo sin login |
 
@@ -114,7 +117,8 @@ Patrón oficial vigente de `@supabase/ssr` para Next.js 16 (App Router + `proxy.
 | Cliente admin | `src/lib/supabase/admin.ts` | `SUPABASE_SECRET_KEY`, `server-only`; solo tras `assertAdmin()` |
 | Proxy | `src/proxy.ts` + `src/lib/supabase/proxy.ts` | Solo `/panel/*`: refresca sesión (`getClaims`) y redirige sin sesión |
 | Sesión | `src/lib/auth/session.ts` | `requireStaff`, `requireAdmin`, `assertAdmin`, `guardPanelPage` |
-| Acciones | `src/lib/auth/actions.ts` | `signIn`, `signOut`, `updatePassword` (Server Actions) |
+| Acciones | `src/lib/auth/actions.ts` | `signIn`, `signOut`, `updatePassword`, `requestPasswordReset`, `resetPassword` (Server Actions) |
+| Recuperación | `src/lib/auth/recovery.ts` | Sesión de recuperación (`amr`), URL base del sitio |
 | Rutas de acceso | `/panel/login`, `/panel/auth/confirm`, `/panel/cuenta/contrasena` | Sin registro público |
 | Datos públicos | `src/lib/data/catalog.ts` | demo / supabase (`anon`) / none |
 | Datos del panel | `src/lib/data/operations.ts` (demo) y `operations-live.ts` (Supabase, RLS) | Nunca carga costos |

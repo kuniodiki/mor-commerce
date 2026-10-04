@@ -69,7 +69,8 @@ Solo un proyecto de **desarrollo**; nunca producción. Detalles de seguridad en 
 3. Regenerar tipos: `npm run db:types:linked` (nube) o `npm run db:types` (local).
 4. Usuarios de prueba: `npm run test:users` (guarda contraseñas en `.env.test.local`, ignorado por git).
 5. Pruebas de seguridad, CRUD y usuarios: `npm run test:rls` (60/60).
-   Qué recibe cada rol y Server Actions directas: `npm run test:panel` con `npm run dev` en marcha (21/21).
+   Qué recibe cada rol, Server Actions directas y recuperación de contraseña: `npm run test:panel` con
+   `npm run dev` en marcha (29/29).
    Con Node 20 los scripts usan `--experimental-websocket` (ya incluido en npm scripts); se recomienda Node 22.
 6. `npm run dev` → `/panel` pedirá acceso.
 
@@ -77,6 +78,8 @@ Solo un proyecto de **desarrollo**; nunca producción. Detalles de seguridad en 
 
 - **Invitar** (admin): Panel → Configuración → *Invitar usuario* → nombre, correo, Operación o Vendedor,
   ubicaciones. La persona recibe un correo, crea su contraseña y entra con su rol.
+- **Olvidé mi contraseña**: en el acceso → *¿Olvidaste tu contraseña?* → correo → enlace (abrirlo en el mismo
+  navegador) → nueva contraseña (mínimo 10) → volver a entrar.
 - **Asignar ubicaciones / cambiar rol / desactivar**: Configuración → *Gestionar acceso*. Desactivar quita el acceso
   sin borrar la cuenta ni el historial.
 - **Administrador real o segundo admin**: procedimiento protegido por SQL del propietario (`docs/SECURITY.md`

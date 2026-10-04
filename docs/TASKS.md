@@ -102,6 +102,12 @@ Estados: **Hecho** · **En progreso** · **Pendiente** · **Bloqueado**
 | SMTP propio (para invitar fuera del equipo de Supabase) | Opcional | Necesario antes de invitar a vendedores externos |
 | Node 22 LTS | Pendiente (decisión, no bloquea) | Ver pendientes técnicos |
 
+## Mejoras posteriores a Fase 2
+
+| Tarea | Estado | Notas |
+|---|---|---|
+| Recuperación de contraseña (“Olvidé mi contraseña”) | Hecho y **probado** (rama `feat/password-recovery`, sin commit) | PKCE; respuesta neutra; sesión de recuperación verificada por `amr`; `test:panel` 29/29. Prueba con correo real desde Netlify: pendiente del propietario |
+
 ## Fases 3–6
 Ver `docs/MOR-PLAN.md §8`. Compras/inventario (3), venta y transferencias reales (4), reportes y carga inicial (5), puesta en marcha (6).
 
