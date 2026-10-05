@@ -4,18 +4,34 @@ import "server-only";
  *
  * Todas las consultas usan la sesión del usuario: RLS decide qué devuelve.
  * - Costos: NUNCA se consultan aquí (viven en private.variant_costs; solo admin vía RPC).
- * - Inventario y ventas: llegan en Fases 3–4; aquí van vacíos.
+ * - Inventario y ventas tienen sus propias páginas/RPC; aquí van vacíos.
  */
 import type { StaffSession } from "@/lib/auth/session";
-import { toProduct, toRole } from "@/lib/supabase/mappers";
+import { toProduct } from "@/lib/supabase/mappers";
 import { createClient } from "@/lib/supabase/server";
 import type { UserProfile } from "@/types/domain";
 import type { PanelSnapshot, VariantRow } from "./operations";
 
-export async function getLivePanelSnapshot(session: StaffSession): Promise<PanelSnapshot> {
-  const supabase = await createClient();
+/**
+ * Datos que el layout del panel necesita en CADA navegación: solo la
+ * identidad y ubicaciones de la sesión (ya verificadas). No consulta nada:
+ * el catálogo lo cargan únicamente las páginas que lo usan
+ * (getLiveCatalogSnapshot), y el directorio de usuarios, Configuración.
+ */
+export function getLivePanelSnapshot(session: StaffSession): PanelSnapshot {
+  return {
+    locations: session.locations,
+    users: [selfProfile(session)],
+    variants: [],
+    inventory: [],
+    sales: [],
+    products: [],
+  };
+}
 
-  const isAdmin = session.dbRole === "admin";
+/** Catálogo para Productos e Inicio (modo live). Con la sesión del usuario: RLS decide. Sin costos. */
+export async function getLiveCatalogSnapshot(): Promise<Pick<PanelSnapshot, "products" | "variants">> {
+  const supabase = await createClient();
 
   const [productsRes, variantsRes, categoriesRes] = await Promise.all([
     supabase.from("products").select("*").order("name"),
@@ -64,18 +80,7 @@ export async function getLivePanelSnapshot(session: StaffSession): Promise<Panel
     };
   });
 
-  // Usuarios: el admin necesita el directorio; los demás solo su propia cuenta,
-  // que ya viene en la sesión. No se consultan perfiles ni asignaciones ajenas.
-  const users: UserProfile[] = isAdmin ? await listUsersForAdmin() : [selfProfile(session)];
-
-  return {
-    locations: session.locations,
-    users,
-    variants,
-    inventory: [],
-    sales: [],
-    products,
-  };
+  return { products, variants };
 }
 
 function selfProfile(session: StaffSession): UserProfile {
@@ -88,24 +93,4 @@ function selfProfile(session: StaffSession): UserProfile {
     locationIds: session.locations.map((l) => l.id),
     createdAt: "",
   };
-}
-
-/** Directorio de usuarios (solo admin; RLS lo exige también). */
-export async function listUsersForAdmin(): Promise<UserProfile[]> {
-  const supabase = await createClient();
-  const [profilesRes, assignmentsRes] = await Promise.all([
-    supabase.from("profiles").select("id, display_name, role, active, created_at").order("display_name"),
-    supabase.from("user_locations").select("user_id, location_id"),
-  ]);
-  if (profilesRes.error) throw new Error(`No se pudieron cargar los usuarios: ${profilesRes.error.message}`);
-  const assignments = assignmentsRes.data ?? [];
-  return (profilesRes.data ?? []).map((p) => ({
-    id: p.id,
-    name: p.display_name,
-    email: null,
-    role: toRole(p.role),
-    status: p.active ? "activo" : "inactivo",
-    locationIds: assignments.filter((a) => a.user_id === p.id).map((a) => a.location_id),
-    createdAt: p.created_at,
-  }));
 }

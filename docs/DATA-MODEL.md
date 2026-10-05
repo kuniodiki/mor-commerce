@@ -9,7 +9,7 @@ Reglas de negocio: `docs/MOR-PLAN.md §6–7`. Seguridad por tabla: [`docs/SECUR
 
 ## Implementado en Fase 2 (migraciones versionadas)
 
-> Estado: aplicadas al proyecto Supabase de desarrollo (`supabase migration list --linked`: local = remoto, 9 migraciones).
+> Estado: aplicadas al proyecto Supabase de desarrollo (`supabase migration list --linked`: local = remoto, 11 migraciones).
 > Tipos regenerados desde esa base (`npm run db:types:linked`).
 
 | Migración | Contenido |
@@ -22,6 +22,8 @@ Reglas de negocio: `docs/MOR-PLAN.md §6–7`. Seguridad por tabla: [`docs/SECUR
 | `20261004120000_operation_catalog.sql` | `operation` gestiona catálogo: `private.can_manage_catalog()`, políticas de productos/variantes/imágenes/Storage, RPC `catalog_set_primary_image` y `catalog_reorder_product_images` |
 | `20261004130000_inventory_ledger.sql` | **Fase 3A**: enums `inventory_bucket`/`inventory_movement_type`/`inventory_reason`, `inventory_operations`, `inventory_movements`, `inventory_balances`, triggers de inmutabilidad, RLS de solo lectura, RPC `inventory_open`, `inventory_adjust`, `inventory_reclassify`, `inventory_history`, `admin_inventory_reconciliation` |
 | `20261004140000_inventory_idempotency_race.sql` | **Fase 3A**: corrige la respuesta de reintentos simultáneos con la misma clave (re-comprobación tras el conflicto/bloqueo) |
+| `20261005120000_purchasing_enums.sql` | **Fase 3B**: valores `purchase_receipt`/`purchase_receipt_correction` (tipo de movimiento) y `purchase_receipt`/`receipt_correction` (motivo) |
+| `20261005120100_purchasing.sql` | **Fase 3B**: proveedores, órdenes, líneas, costos privados, recepciones, correcciones, triggers, RLS y 26 funciones (16 RPC + 10 internas) |
 | `20261003140000_user_admin.sql` | Gestión de usuarios: `admin_list_users`, `admin_update_user_access`, `admin_provision_invited_user`; endurece `admin_update_profile` y `admin_set_user_locations` (sin asignar `admin`, sin tocar admins ni a uno mismo, ubicaciones válidas) |
 
 ### Enums (valores técnicos en inglés; etiquetas en español en la UI)
@@ -54,9 +56,8 @@ formularios convierten pesos ↔ centavos en la frontera. `null` = “Precio por
 
 ### Fuera de Fase 2 (sin tablas todavía)
 
-Proveedores, compras, recepciones, ventas, pagos, transferencias, devoluciones, clientes y auditoría:
-diseño abajo, implementación en Fases 3B–5. **Saldos y movimientos de inventario: implementados en 3A** (ver
-“Inventario”). La variante ya está preparada para
+Ventas, pagos, transferencias, devoluciones, clientes y costo puesto: diseño abajo, implementación en Fases
+3C–5. **Inventario (3A) y proveedores/compras/recepciones (3B): implementados** (ver secciones). La variante ya está preparada para
 stock (`min_stock`) y para referencia de proveedor (tabla `supplier_products` futura con `variant_id`).
 
 ---
@@ -142,32 +143,32 @@ Cada variante vendible tiene SKU propio. “Anillo dorado” no es identificador
 ### `product_images`
 id, product_id, variant_id null, storage_path, alt, sort_order, is_primary. Bucket público solo para publicadas.
 
-## Proveedores y compras (privado: admin)
+## Proveedores, compras y recepciones (implementado en Fase 3B)
 
-### `suppliers`
-id, name, contact_name, email, phone, url, country, notes, active.
+Diseño completo, máquina de estados, idempotencia, concurrencia y conciliación: `docs/PURCHASING-3B-DESIGN.md`.
 
-### `supplier_products`
-id, supplier_id, product_id, variant_id null, supplier_sku, supplier_url.
+| Tabla | Contenido |
+|---|---|
+| `suppliers` | **Tienda/vendedor concreto** (p. ej. `YHPUP`); `kind` = origen (`aliexpress`, `direct`, `marketplace`, `domestic`, `other`). Nombre único sin mayúsculas. Se desactiva, no se borra |
+| `purchase_orders` | Folio `OC-…`, proveedor, **una ubicación destino**, moneda ISO de 3 letras (3B opera MXN/USD), referencia externa, fecha de pedido, estado, auditoría (creó, confirmó, cerró/canceló con motivo). **Sin importes** |
+| `purchase_order_items` | Una línea por SKU: `quantity_ordered`, `quantity_received` (**resumen/caché**, CHECK ≤ pedido). Sin importes |
+| `private.purchase_order_item_costs` | Costo unitario de compra en unidades menores. Sin fila = no capturado; 0 = costo conocido en cero |
+| `purchase_receipts` / `purchase_receipt_items` | Recepción (`RC-…`, idempotente, inmutable); por línea disponible y dañado recibidos + documento de inventario |
+| `purchase_receipt_corrections` / `_items` | Corrección de captura (`CR-…`, solo admin, por bucket, inmutable) con documento de inventario compensatorio |
 
-### `purchases` (encabezado)
-id, folio, supplier_id, status (`borrador | ordenada | recibida_parcial | recibida | cancelada`),
-currency, exchange_rate, extra_costs_cents (envío/importación/comisiones), destination_location_id,
-ordered_at, created_by, created_at.
+- Referencia externa **única por proveedor de forma permanente** (índice `purchase_orders_supplier_reference_key`,
+  incluso con órdenes canceladas).
+- Evidencia histórica de lo recibido: líneas de recepción − líneas de corrección. `quantity_received` debe
+  coincidir; `admin_purchase_reconciliation()` reporta divergencias sin corregirlas.
+- Estados: `draft → ordered → partially_received → received`; `partially_received → closed` (motivo);
+  `draft/ordered` sin recepciones `→ cancelled` (motivo). Una corrección recalcula el estado derivado.
+- Costo de compra ≠ costo puesto: el *landed cost* es Fase 3C.
 
-### `purchase_lines`
-id, purchase_id, variant_id, quantity, unit_cost_original, unit_cost_cents, allocated_extra_cents.
-Reparto de gastos proporcional al valor de línea; se guarda y debe conciliar con el total (ajuste de redondeo).
-
-### `purchase_receipts` / `purchase_receipt_lines`
-Recepción total o parcial: receipt (purchase_id, location_id, received_by, received_at, **idempotency_key**, notes)
-y líneas (purchase_line_id, quantity_received, quantity_damaged).
-**Una orden no aumenta stock; solo la recepción confirmada.**
-
-### Costo
-Costo puesto en México = mercancía + gastos atribuibles. Costo promedio ponderado móvil por variante
-(`private.variant_costs`). Transferencias conservan costo. Cada línea de venta guarda el costo vigente.
-Sin costo → margen “pendiente”, nunca costo cero.
+### Diseño previo de costo (Fase 3C, pendiente)
+Costo puesto en México = mercancía + gastos atribuibles (flete, impuestos, aranceles, comisiones), en MXN con
+tipo de cambio registrado; reparto proporcional al valor de línea con ajuste de redondeo; costo promedio
+ponderado móvil por variante (`private.variant_costs`). Transferencias conservan costo. Cada línea de venta
+guarda el costo vigente. Sin costo → margen “pendiente”, nunca costo cero.
 
 ## Inventario (implementado en Fase 3A)
 

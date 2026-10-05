@@ -8,7 +8,9 @@ export type PanelIcon =
   | "boxes"
   | "truck"
   | "arrows"
-  | "settings";
+  | "settings"
+  | "package"
+  | "store";
 
 export interface PanelNavItem {
   label: string;
@@ -26,7 +28,9 @@ export const panelNav: PanelNavItem[] = [
   { label: "Ventas", href: "/panel/ventas", icon: "receipt", permission: "sales.view_own", mobilePrimary: true },
   { label: "Productos", href: "/panel/productos", icon: "tag", permission: "catalog.view" },
   { label: "Inventario", href: "/panel/inventario", icon: "boxes", permission: "inventory.view", mobilePrimary: true },
+  { label: "Recepciones", href: "/panel/recepciones", icon: "package", permission: "receipts.confirm" },
   { label: "Compras", href: "/panel/compras", icon: "truck", permission: "purchases.manage" },
+  { label: "Proveedores", href: "/panel/proveedores", icon: "store", permission: "purchases.manage" },
   { label: "Transferencias", href: "/panel/transferencias", icon: "arrows", permission: "transfers.receive" },
   { label: "Configuración", href: "/panel/configuracion", icon: "settings", permission: "catalog.view" },
 ];

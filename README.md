@@ -6,15 +6,16 @@ con punto de venta, inventario por ubicación, compras, transferencias y permiso
 - Web pública prevista: `morjoyeria.com`
 - Panel privado previsto: `morjoyeria.com/panel`
 
-> **Estado: versión de trabajo local (Fase 1).** No está publicada, no hay base de datos
-> conectada y no se ha modificado el sitio actual ni el dominio.
+> **Estado (2026-10-05):** Fases 0–3A cerradas (tag `phase-3a-complete`); Fase 3B (proveedores, compras y
+> recepciones) terminada funcionalmente, pendiente de commit. Despliegue de prueba en Netlify con Supabase de
+> desarrollo; el dominio y el sitio actual no se han modificado. Siguiente: Fase 3C (costo puesto).
 
 Especificación principal: [`docs/MOR-PLAN.md`](docs/MOR-PLAN.md).
 
 ## Stack
 
 Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · lucide-react ·
-Supabase (PostgreSQL, Auth, Storage) vía `@supabase/ssr` — Fase 2 en curso.
+Supabase (PostgreSQL, Auth, Storage) vía `@supabase/ssr`.
 
 ## Instalar
 
@@ -68,9 +69,9 @@ Solo un proyecto de **desarrollo**; nunca producción. Detalles de seguridad en 
    - Local (Docker Desktop): `npm run db:start` (aplica migraciones) → copiar URL y claves que imprime.
 3. Regenerar tipos: `npm run db:types:linked` (nube) o `npm run db:types` (local).
 4. Usuarios de prueba: `npm run test:users` (guarda contraseñas en `.env.test.local`, ignorado por git).
-5. Pruebas de seguridad, CRUD, usuarios, catálogo de operación e inventario: `npm run test:rls` (123/123).
+5. Pruebas de seguridad, CRUD, usuarios, catálogo de operación, inventario y compras: `npm run test:rls` (178/178).
    Qué recibe cada rol, Server Actions directas y recuperación de contraseña: `npm run test:panel` con
-   `npm run dev` en marcha (47/47).
+   `npm run dev` en marcha (63/63).
    Con Node 20 los scripts usan `--experimental-websocket` (ya incluido en npm scripts); se recomienda Node 22.
 6. `npm run dev` → `/panel` pedirá acceso.
 
@@ -87,11 +88,10 @@ Solo un proyecto de **desarrollo**; nunca producción. Detalles de seguridad en 
 - El correo integrado de Supabase solo entrega a direcciones del equipo; para invitar a cualquiera, configurar SMTP.
 - Las cuentas `*@mor-commerce.test` son exclusivamente de desarrollo (suites de prueba), no usuarios reales de MÓR.
 
-## Qué todavía NO está conectado
+## Qué todavía NO está implementado
 
-- Proyecto Supabase de desarrollo (el código, las migraciones y las pruebas están listos; falta conectarlo).
-- CRUD de catálogo e invitaciones desde el panel (Fase 2, tras conectar).
-- Ventas, compras, recepciones, transferencias y ajustes persistentes.
+- Costo puesto / landed cost, costo promedio y margen (Fase 3C).
+- Ventas reales (POS), transferencias y devoluciones (Fase 4).
 - Fotografías reales, productos, textos y políticas definitivas (el logo oficial y el contacto confirmado ya están integrados; ver `docs/BRAND.md`).
 - Checkout online, pagos, CFDI, paqueterías.
 

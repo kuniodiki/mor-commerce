@@ -71,7 +71,20 @@ export function createRealDataGuard({ url, secretKey }) {
       ids("inventory_movements"),
       balanceKeys(),
     ]);
-    return { products, variants, images, files, users, operations, movements, balances };
+    // Fase 3B: proveedores y documentos de compra existentes.
+    const [suppliers, purchaseOrders, purchaseItems, receipts, receiptItems, corrections, correctionItems] = await Promise.all([
+      ids("suppliers"),
+      ids("purchase_orders"),
+      ids("purchase_order_items"),
+      ids("purchase_receipts"),
+      ids("purchase_receipt_items"),
+      ids("purchase_receipt_corrections"),
+      ids("purchase_receipt_correction_items"),
+    ]);
+    return {
+      products, variants, images, files, users, operations, movements, balances,
+      suppliers, purchaseOrders, purchaseItems, receipts, receiptItems, corrections, correctionItems,
+    };
   }
 
   return {

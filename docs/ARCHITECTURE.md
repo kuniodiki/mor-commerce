@@ -141,7 +141,8 @@ ningún dato demo, y en modo `demo` no se consulta Supabase.
 | Web pública | productos “Datos de prueba” | productos publicados reales | estados vacíos |
 | `/panel` | demo sin login, vista de rol | login real, perfil activo, RLS | aviso “sin fuente de datos” |
 | Inventario | demo | real (Fase 3A): conteo inicial, existencias, ajustes admin, historial, conciliación | — |
-| POS, ventas, compras, transferencias | demo | “Disponible en una siguiente fase” | — |
+| Proveedores, compras, recepciones | demo (aviso) | real (Fase 3B): proveedores, órdenes, recepción parcial/dañada, corrección, historial | — |
+| POS, ventas, transferencias | demo | “Disponible en una siguiente fase” | — |
 
 ### Estructura del panel
 
@@ -153,6 +154,30 @@ src/app/panel/
   cuenta/contrasena/      definir contraseña (requiere sesión)
   (app)/                  ÁREA PROTEGIDA: layout con requireStaff + guardPanelPage en cada página
 ```
+
+### Compras (Fase 3B)
+
+| Pieza | Ubicación | Notas |
+|---|---|---|
+| Lecturas | `src/lib/data/purchasing.ts` | Admin: tablas por RLS + RPC `admin_*` (únicas con costos). Recepción: solo RPC sanitizadas |
+| Server Actions | `src/lib/purchasing/actions.ts` | `assertAdmin()` (proveedores, órdenes, correcciones) / `assertReceiver()` (recepción) |
+| Etiquetas y formato | `src/lib/purchasing/labels.ts` | Monedas MXN/USD, importes en unidades menores con su moneda original |
+| Pantallas | `/panel/proveedores`, `/panel/compras`, `/panel/compras/nueva`, `/panel/compras/[id]`, `/panel/recepciones`, `/panel/recepciones/[id]`, `/panel/recepciones/historial` | Recepciones optimizadas para celular |
+
+Proveedor = tienda concreta; el marketplace es el origen (`kind`). Una ubicación destino por orden (hoy la
+operación real es solo Poza Rica). Operation solo recibe en ubicaciones asignadas; seller sin permisos nuevos.
+
+### Rendimiento del panel (2026-10-05)
+
+- El layout del panel ya **no** carga catálogo ni directorio de usuarios en cada navegación: solo la sesión
+  verificada. Productos e Inicio cargan el catálogo en su propia página (`getLiveCatalogSnapshot`).
+- Consultas independientes en paralelo (perfil + ubicaciones; detalle de compra + listas del borrador).
+  Detalle de compra: de 11 a 6 consultas, ~650 ms → ~360–400 ms en caliente.
+- La latencia normal la domina el Supabase remoto (~100–130 ms por consulta); dentro de PostgreSQL las RPC de
+  compras tardan < 20 ms. No hizo falta agregar índices. La conciliación no se ejecuta al abrir el detalle.
+- Lección: no dejar procesos `next dev` huérfanos tras pruebas (al cortar una tarea en segundo plano, terminar
+  el árbol de procesos); uno huérfano degradado causó navegaciones de 30–180 s.
+- Regresión: `tests/e2e/purchasing-perf.test.mjs`.
 
 ### Tipos
 

@@ -526,6 +526,440 @@ export type Database = {
         }
         Relationships: []
       }
+      purchase_order_items: {
+        Row: {
+          created_at: string
+          id: string
+          purchase_order_id: string
+          quantity_ordered: number
+          quantity_received: number
+          updated_at: string
+          variant_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          purchase_order_id: string
+          quantity_ordered: number
+          quantity_received?: number
+          updated_at?: string
+          variant_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          purchase_order_id?: string
+          quantity_ordered?: number
+          quantity_received?: number
+          updated_at?: string
+          variant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "purchase_order_items_purchase_order_id_fkey"
+            columns: ["purchase_order_id"]
+            isOneToOne: false
+            referencedRelation: "purchase_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchase_order_items_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "product_variants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      purchase_orders: {
+        Row: {
+          cancel_reason: string | null
+          cancelled_at: string | null
+          cancelled_by: string | null
+          close_reason: string | null
+          closed_at: string | null
+          closed_by: string | null
+          created_at: string
+          created_by: string
+          currency: string
+          destination_location_id: string
+          external_reference: string | null
+          folio: string
+          id: string
+          notes: string | null
+          order_date: string
+          ordered_at: string | null
+          ordered_by: string | null
+          status: Database["public"]["Enums"]["purchase_order_status"]
+          supplier_id: string
+          updated_at: string
+        }
+        Insert: {
+          cancel_reason?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          close_reason?: string | null
+          closed_at?: string | null
+          closed_by?: string | null
+          created_at?: string
+          created_by: string
+          currency: string
+          destination_location_id: string
+          external_reference?: string | null
+          folio: string
+          id?: string
+          notes?: string | null
+          order_date: string
+          ordered_at?: string | null
+          ordered_by?: string | null
+          status?: Database["public"]["Enums"]["purchase_order_status"]
+          supplier_id: string
+          updated_at?: string
+        }
+        Update: {
+          cancel_reason?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          close_reason?: string | null
+          closed_at?: string | null
+          closed_by?: string | null
+          created_at?: string
+          created_by?: string
+          currency?: string
+          destination_location_id?: string
+          external_reference?: string | null
+          folio?: string
+          id?: string
+          notes?: string | null
+          order_date?: string
+          ordered_at?: string | null
+          ordered_by?: string | null
+          status?: Database["public"]["Enums"]["purchase_order_status"]
+          supplier_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "purchase_orders_cancelled_by_fkey"
+            columns: ["cancelled_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchase_orders_closed_by_fkey"
+            columns: ["closed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchase_orders_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchase_orders_destination_location_id_fkey"
+            columns: ["destination_location_id"]
+            isOneToOne: false
+            referencedRelation: "locations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchase_orders_ordered_by_fkey"
+            columns: ["ordered_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchase_orders_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "suppliers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      purchase_receipt_correction_items: {
+        Row: {
+          correction_id: string
+          id: string
+          inventory_operation_id: string
+          purchase_receipt_item_id: string
+          quantity_available: number
+          quantity_damaged: number
+          variant_id: string
+        }
+        Insert: {
+          correction_id: string
+          id?: string
+          inventory_operation_id: string
+          purchase_receipt_item_id: string
+          quantity_available: number
+          quantity_damaged: number
+          variant_id: string
+        }
+        Update: {
+          correction_id?: string
+          id?: string
+          inventory_operation_id?: string
+          purchase_receipt_item_id?: string
+          quantity_available?: number
+          quantity_damaged?: number
+          variant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "purchase_receipt_correction_items_correction_id_fkey"
+            columns: ["correction_id"]
+            isOneToOne: false
+            referencedRelation: "purchase_receipt_corrections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchase_receipt_correction_items_inventory_operation_id_fkey"
+            columns: ["inventory_operation_id"]
+            isOneToOne: true
+            referencedRelation: "inventory_operations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchase_receipt_correction_items_purchase_receipt_item_id_fkey"
+            columns: ["purchase_receipt_item_id"]
+            isOneToOne: false
+            referencedRelation: "purchase_receipt_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchase_receipt_correction_items_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "product_variants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      purchase_receipt_corrections: {
+        Row: {
+          created_at: string
+          created_by: string
+          folio: string
+          id: string
+          idempotency_key: string
+          purchase_receipt_id: string
+          reason: string
+          request_fingerprint: string
+          result: Json
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          folio: string
+          id: string
+          idempotency_key: string
+          purchase_receipt_id: string
+          reason: string
+          request_fingerprint: string
+          result: Json
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          folio?: string
+          id?: string
+          idempotency_key?: string
+          purchase_receipt_id?: string
+          reason?: string
+          request_fingerprint?: string
+          result?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "purchase_receipt_corrections_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchase_receipt_corrections_purchase_receipt_id_fkey"
+            columns: ["purchase_receipt_id"]
+            isOneToOne: false
+            referencedRelation: "purchase_receipts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      purchase_receipt_items: {
+        Row: {
+          id: string
+          inventory_operation_id: string
+          purchase_order_item_id: string
+          purchase_receipt_id: string
+          quantity_available: number
+          quantity_damaged: number
+          variant_id: string
+        }
+        Insert: {
+          id?: string
+          inventory_operation_id: string
+          purchase_order_item_id: string
+          purchase_receipt_id: string
+          quantity_available: number
+          quantity_damaged: number
+          variant_id: string
+        }
+        Update: {
+          id?: string
+          inventory_operation_id?: string
+          purchase_order_item_id?: string
+          purchase_receipt_id?: string
+          quantity_available?: number
+          quantity_damaged?: number
+          variant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "purchase_receipt_items_inventory_operation_id_fkey"
+            columns: ["inventory_operation_id"]
+            isOneToOne: true
+            referencedRelation: "inventory_operations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchase_receipt_items_purchase_order_item_id_fkey"
+            columns: ["purchase_order_item_id"]
+            isOneToOne: false
+            referencedRelation: "purchase_order_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchase_receipt_items_purchase_receipt_id_fkey"
+            columns: ["purchase_receipt_id"]
+            isOneToOne: false
+            referencedRelation: "purchase_receipts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchase_receipt_items_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "product_variants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      purchase_receipts: {
+        Row: {
+          folio: string
+          id: string
+          idempotency_key: string
+          location_id: string
+          note: string | null
+          purchase_order_id: string
+          received_at: string
+          received_by: string
+          request_fingerprint: string
+          result: Json
+        }
+        Insert: {
+          folio: string
+          id: string
+          idempotency_key: string
+          location_id: string
+          note?: string | null
+          purchase_order_id: string
+          received_at?: string
+          received_by: string
+          request_fingerprint: string
+          result: Json
+        }
+        Update: {
+          folio?: string
+          id?: string
+          idempotency_key?: string
+          location_id?: string
+          note?: string | null
+          purchase_order_id?: string
+          received_at?: string
+          received_by?: string
+          request_fingerprint?: string
+          result?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "purchase_receipts_location_id_fkey"
+            columns: ["location_id"]
+            isOneToOne: false
+            referencedRelation: "locations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchase_receipts_purchase_order_id_fkey"
+            columns: ["purchase_order_id"]
+            isOneToOne: false
+            referencedRelation: "purchase_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchase_receipts_received_by_fkey"
+            columns: ["received_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      suppliers: {
+        Row: {
+          active: boolean
+          contact: string | null
+          created_at: string
+          created_by: string
+          id: string
+          kind: Database["public"]["Enums"]["supplier_kind"] | null
+          name: string
+          notes: string | null
+          updated_at: string
+          url: string | null
+        }
+        Insert: {
+          active?: boolean
+          contact?: string | null
+          created_at?: string
+          created_by?: string
+          id?: string
+          kind?: Database["public"]["Enums"]["supplier_kind"] | null
+          name: string
+          notes?: string | null
+          updated_at?: string
+          url?: string | null
+        }
+        Update: {
+          active?: boolean
+          contact?: string | null
+          created_at?: string
+          created_by?: string
+          id?: string
+          kind?: Database["public"]["Enums"]["supplier_kind"] | null
+          name?: string
+          notes?: string | null
+          updated_at?: string
+          url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "suppliers_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_locations: {
         Row: {
           can_receive: boolean
@@ -610,6 +1044,102 @@ export type Database = {
           p_user_id: string
         }
         Returns: undefined
+      }
+      admin_purchase_order_add_item: {
+        Args: {
+          p_order_id: string
+          p_quantity: number
+          p_unit_cost_minor?: number
+          p_variant_id: string
+        }
+        Returns: string
+      }
+      admin_purchase_order_cancel: {
+        Args: { p_order_id: string; p_reason: string }
+        Returns: Json
+      }
+      admin_purchase_order_close: {
+        Args: { p_order_id: string; p_reason: string }
+        Returns: Json
+      }
+      admin_purchase_order_confirm: {
+        Args: { p_order_id: string }
+        Returns: Json
+      }
+      admin_purchase_order_create: {
+        Args: {
+          p_currency: string
+          p_destination_id: string
+          p_external_reference?: string
+          p_notes?: string
+          p_order_date: string
+          p_supplier_id: string
+        }
+        Returns: Json
+      }
+      admin_purchase_order_detail: {
+        Args: { p_order_id: string }
+        Returns: Json
+      }
+      admin_purchase_order_remove_item: {
+        Args: { p_item_id: string }
+        Returns: undefined
+      }
+      admin_purchase_order_update: {
+        Args: {
+          p_currency: string
+          p_destination_id: string
+          p_external_reference?: string
+          p_notes?: string
+          p_order_date: string
+          p_order_id: string
+          p_supplier_id: string
+        }
+        Returns: undefined
+      }
+      admin_purchase_order_update_item: {
+        Args: {
+          p_item_id: string
+          p_quantity: number
+          p_unit_cost_minor?: number
+        }
+        Returns: undefined
+      }
+      admin_purchase_orders: {
+        Args: {
+          p_search?: string
+          p_status?: Database["public"]["Enums"]["purchase_order_status"]
+          p_supplier_id?: string
+        }
+        Returns: {
+          created_at: string
+          currency: string
+          destination_name: string
+          external_reference: string
+          folio: string
+          id: string
+          line_count: number
+          lines_without_cost: number
+          order_date: string
+          status: Database["public"]["Enums"]["purchase_order_status"]
+          subtotal_minor: number
+          supplier_id: string
+          supplier_kind: Database["public"]["Enums"]["supplier_kind"]
+          supplier_name: string
+          units_ordered: number
+          units_received: number
+        }[]
+      }
+      admin_purchase_reconciliation: {
+        Args: never
+        Returns: {
+          actual: number
+          expected: number
+          folio: string
+          issue: string
+          purchase_order_id: string
+          reference_id: string
+        }[]
       }
       admin_reorder_product_images: {
         Args: { p_image_ids: string[]; p_product_id: string }
@@ -707,11 +1237,96 @@ export type Database = {
         }
         Returns: Json
       }
+      purchase_receipt_correct: {
+        Args: {
+          p_idempotency_key: string
+          p_lines: Json
+          p_reason: string
+          p_receipt_id: string
+        }
+        Returns: Json
+      }
+      purchase_receive: {
+        Args: {
+          p_idempotency_key: string
+          p_lines: Json
+          p_note?: string
+          p_order_id: string
+        }
+        Returns: Json
+      }
+      receipt_history: {
+        Args: { p_limit?: number; p_location_id: string; p_order_id?: string }
+        Returns: {
+          corrected_available: number
+          corrected_damaged: number
+          external_reference: string
+          location_name: string
+          note: string
+          order_folio: string
+          order_id: string
+          product_name: string
+          quantity_available: number
+          quantity_damaged: number
+          receipt_folio: string
+          receipt_id: string
+          received_at: string
+          received_by_name: string
+          sku: string
+          supplier_name: string
+        }[]
+      }
+      receiving_order_lines: {
+        Args: { p_order_id: string }
+        Returns: {
+          counted: boolean
+          external_reference: string
+          finish: string
+          image_path: string
+          item_id: string
+          location_id: string
+          location_name: string
+          order_folio: string
+          order_id: string
+          order_status: Database["public"]["Enums"]["purchase_order_status"]
+          product_name: string
+          quantity_ordered: number
+          quantity_pending: number
+          quantity_received: number
+          size: string
+          sku: string
+          supplier_name: string
+          unit: Database["public"]["Enums"]["product_unit"]
+          variant_id: string
+        }[]
+      }
+      receiving_orders: {
+        Args: { p_location_id: string }
+        Returns: {
+          external_reference: string
+          folio: string
+          id: string
+          line_count: number
+          order_date: string
+          ordered_at: string
+          status: Database["public"]["Enums"]["purchase_order_status"]
+          supplier_kind: Database["public"]["Enums"]["supplier_kind"]
+          supplier_name: string
+          units_ordered: number
+          units_pending: number
+          units_received: number
+        }[]
+      }
     }
     Enums: {
       app_role: "admin" | "operation" | "seller"
       inventory_bucket: "available" | "reserved" | "in_transit" | "damaged"
-      inventory_movement_type: "opening" | "adjustment" | "reclassification"
+      inventory_movement_type:
+        | "opening"
+        | "adjustment"
+        | "reclassification"
+        | "purchase_receipt"
+        | "purchase_receipt_correction"
       inventory_reason:
         | "opening_count"
         | "found"
@@ -719,9 +1334,24 @@ export type Database = {
         | "count_correction"
         | "damaged"
         | "recovered"
+        | "purchase_receipt"
+        | "receipt_correction"
       location_type: "warehouse" | "custody" | "seller" | "store"
       product_status: "draft" | "active" | "archived"
       product_unit: "piece" | "pair" | "set"
+      purchase_order_status:
+        | "draft"
+        | "ordered"
+        | "partially_received"
+        | "received"
+        | "closed"
+        | "cancelled"
+      supplier_kind:
+        | "aliexpress"
+        | "direct"
+        | "marketplace"
+        | "domestic"
+        | "other"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -851,7 +1481,13 @@ export const Constants = {
     Enums: {
       app_role: ["admin", "operation", "seller"],
       inventory_bucket: ["available", "reserved", "in_transit", "damaged"],
-      inventory_movement_type: ["opening", "adjustment", "reclassification"],
+      inventory_movement_type: [
+        "opening",
+        "adjustment",
+        "reclassification",
+        "purchase_receipt",
+        "purchase_receipt_correction",
+      ],
       inventory_reason: [
         "opening_count",
         "found",
@@ -859,10 +1495,27 @@ export const Constants = {
         "count_correction",
         "damaged",
         "recovered",
+        "purchase_receipt",
+        "receipt_correction",
       ],
       location_type: ["warehouse", "custody", "seller", "store"],
       product_status: ["draft", "active", "archived"],
       product_unit: ["piece", "pair", "set"],
+      purchase_order_status: [
+        "draft",
+        "ordered",
+        "partially_received",
+        "received",
+        "closed",
+        "cancelled",
+      ],
+      supplier_kind: [
+        "aliexpress",
+        "direct",
+        "marketplace",
+        "domestic",
+        "other",
+      ],
     },
   },
 } as const

@@ -1,7 +1,7 @@
 # MÓR Commerce — Registro de progreso
 
 Estados: **Hecho** · **En progreso** · **Pendiente** · **Bloqueado**
-Última actualización: 2026-10-03 (Fase 2 completada; pendiente de commit).
+Última actualización: 2026-10-05 (Fase 3B terminada funcionalmente; pendiente de commit).
 
 ## Resumen
 
@@ -10,7 +10,10 @@ Estados: **Hecho** · **En progreso** · **Pendiente** · **Bloqueado**
 | 0 — Preparación | **Hecho** (con pendientes externos: auditoría del sitio actual y activos de marca) |
 | 1 — Web + UI + POS demo | **Hecho** · identidad con activos oficiales: **Hecho** (pendiente de commit) |
 | 2 — Base y acceso (Supabase, Auth, RLS) | **Hecho** (2026-10-03) — rama `feat/phase-2-supabase-auth`, pendiente de commit/merge; 81/81 pruebas |
-| 3–6 | Pendiente |
+| 3A — Inventario inicial y movimientos | **Hecho** (tag `phase-3a-complete`) |
+| 3B — Proveedores, compras y recepciones | **Hecho** funcionalmente (rama `feat/phase-3b-purchasing`, pendiente de commit) |
+| 3C — Costos reales / landed cost | Pendiente |
+| 4–6 | Pendiente |
 
 ## Fase 0 — Preparación
 
@@ -111,7 +114,7 @@ Estados: **Hecho** · **En progreso** · **Pendiente** · **Bloqueado**
 
 ## Fase 3A — Inventario inicial y movimientos
 
-Rama `feat/phase-3a-inventory` (sin commit). Diseño: `docs/INVENTORY-3A-DESIGN.md`.
+Cerrada: merge `8de4c05`, tag `phase-3a-complete`. Diseño: `docs/INVENTORY-3A-DESIGN.md`.
 
 | Tarea | Estado | Notas |
 |---|---|---|
@@ -124,14 +127,37 @@ Rama `feat/phase-3a-inventory` (sin commit). Diseño: `docs/INVENTORY-3A-DESIGN.
 | Salvaguarda de datos reales en todas las suites + limpieza por IDs exactos | Hecho | `tests/helpers/real-data-guard.mjs`, `tests/helpers/inventory-fixture.mjs`; suites en serie |
 | Seller | Sin cambios | No recibe permisos de inventario en 3A |
 
-## Fases 3B–6
-Ver `docs/MOR-PLAN.md §8`. Proveedores/compras/recepciones/costo (3B+), venta y transferencias reales (4), reportes y carga inicial (5), puesta en marcha (6).
+## Fase 3B — Proveedores, compras y recepciones
+
+Rama `feat/phase-3b-purchasing` (sin commit). Diseño: `docs/PURCHASING-3B-DESIGN.md`. QA manual del propietario: OK.
+
+| Tarea | Estado | Notas |
+|---|---|---|
+| Diseño (Gate 1 aprobado con ajustes) | Hecho | D1–D13 en el documento de diseño |
+| Migraciones `20261005120000` (enums) y `20261005120100` (compras) | Hechas y **aplicadas** | Aditivas; dry-run revisado; compatibles con `phase-3a-complete` |
+| Proveedores, órdenes, líneas, costos privados | Hecho y **probado** | Costos en `private.purchase_order_item_costs`; totales calculados en la base |
+| Recepción parcial/completa con disponible/dañado + ledger de 3A | Hecho y **probado** | Idempotente; sin sobre-recepción concurrente; bloqueo de variantes “Sin contar” |
+| Corrección/reverso administrativo de recepción | Hecho y **probado** | Solo admin, por bucket, compensatorio, inmutable |
+| Conciliación de compras | Hecho y **probado** | `admin_purchase_reconciliation` (solo lectura) |
+| Pantallas proveedores, compras y recepciones | Hecho y **probado** | `tests/e2e/purchasing-panel.test.mjs` 14/14 |
+| Rendimiento del panel | Hecho | Detalle de compra 11 → 6 consultas; `tests/e2e/purchasing-perf.test.mjs` |
+| Pruebas | Hecho | `tests/rls/purchasing.test.mjs` 55/55; `test:rls` 178/178; `test:panel` 63/63 |
+| Fixture de QA manual | Eliminado | Por IDs exactos; saldo de Anillo Mariposa restaurado a su estado previo al QA de 3B (9/3) |
+
+## Fase 3C — Costos reales / landed cost (Pendiente)
+
+No implementado: flete internacional, impuestos, aranceles, comisiones, tipo de cambio, gastos prorrateados,
+costo puesto por pieza, costo promedio, margen, rentabilidad, devoluciones físicas a proveedor.
+
+## Fases 4–6
+Ver `docs/MOR-PLAN.md §8`. Venta y transferencias reales (4), reportes y carga inicial (5), puesta en marcha (6).
 
 ## Pendientes técnicos
 
 | Tarea | Estado | Notas |
 |---|---|---|
 | Node 22 LTS (supabase-js avisa que Node 20 queda obsoleto) | Pendiente | No se cambió la versión |
+| Inventario de Anillo Mariposa en Poza Rica (9/3) proviene del QA de 3A (apertura con cuenta `.test` + ajustes) | Pendiente de decisión del propietario | Conservado; corregir con ajustes de admin cuando se haga el conteo físico real |
 | Revisar 5 vulnerabilidades **high** de `npm audit` | Pendiente | Dependencias transitivas del scaffold. No se aplicó `npm audit fix --force` (forzaría cambios mayores de versión). Resolver antes de producción |
 
 ## Observaciones técnicas

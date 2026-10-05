@@ -7,9 +7,11 @@ import {
   Home,
   LogOut,
   MoreHorizontal,
+  PackageCheck,
   Receipt,
   Settings,
   ShoppingBag,
+  Store,
   Tag,
   Truck,
   X,
@@ -36,6 +38,8 @@ const icons: Record<PanelIcon, LucideIcon> = {
   truck: Truck,
   arrows: ArrowLeftRight,
   settings: Settings,
+  package: PackageCheck,
+  store: Store,
 };
 
 function isActive(pathname: string, href: string) {

@@ -38,18 +38,18 @@ export const getStaffSession = cache(async (): Promise<StaffSession | null> => {
   if (!user) return null;
 
   const supabase = await createClient();
-  const { data: profile, error } = await supabase
-    .from("profiles")
-    .select("id, display_name, role, active")
-    .eq("id", user.userId)
-    .maybeSingle();
+  // Perfil y ubicaciones en paralelo (son independientes). Para un usuario
+  // inactivo RLS no devuelve ubicaciones (has_location exige perfil activo) y,
+  // además, se descartan abajo.
+  const [profileRes, locationsRes] = await Promise.all([
+    supabase.from("profiles").select("id, display_name, role, active").eq("id", user.userId).maybeSingle(),
+    supabase.from("locations").select("*").order("name"),
+  ]);
+  const { data: profile, error } = profileRes;
 
   if (error || !profile) return null;
 
-  // Usuarios inactivos: RLS no les devuelve ubicaciones (has_location exige perfil activo).
-  const { data: locationRows } = profile.active
-    ? await supabase.from("locations").select("*").order("name")
-    : { data: [] };
+  const locationRows = profile.active ? locationsRes.data : [];
 
   return {
     userId: user.userId,
@@ -81,6 +81,20 @@ export async function requireAdmin(): Promise<StaffSession> {
 
 /** Roles que gestionan el catálogo (productos, variantes, fotos, publicación). */
 const CATALOG_MANAGER_ROLES = new Set<Enums<"app_role">>(["admin", "operation"]);
+/** Recepción física de compras (Fase 3B): admin y operation; la base valida además la ubicación. */
+const RECEIVER_ROLES = new Set<Enums<"app_role">>(["admin", "operation"]);
+
+export async function requireReceiver(): Promise<StaffSession> {
+  const session = await requireStaff();
+  if (!RECEIVER_ROLES.has(session.dbRole)) redirect("/panel?acceso=denegado");
+  return session;
+}
+
+export async function assertReceiver(): Promise<StaffSession> {
+  const session = await getStaffSession();
+  if (!session || !session.active || !RECEIVER_ROLES.has(session.dbRole)) throw new Error("No autorizado");
+  return session;
+}
 
 /** Páginas del editor de catálogo: admin u operation activos. */
 export async function requireCatalogManager(): Promise<StaffSession> {

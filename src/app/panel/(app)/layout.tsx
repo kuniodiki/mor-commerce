@@ -20,7 +20,7 @@ import { getLivePanelSnapshot } from "@/lib/data/operations-live";
 export default async function PanelAppLayout({ children }: { children: React.ReactNode }) {
   if (dataSource === "supabase") {
     const session = await requireStaff();
-    const data = await getLivePanelSnapshot(session);
+    const data = getLivePanelSnapshot(session);
     return (
       <PanelProvider
         data={data}
