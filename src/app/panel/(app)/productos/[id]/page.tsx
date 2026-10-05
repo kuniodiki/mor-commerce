@@ -4,7 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { ProductEditor, ProductStatusBadges } from "@/components/panel/catalog/product-editor";
 import { PageHeader } from "@/components/panel/ui";
 import { isSupabaseMode } from "@/config/demo";
-import { requireAdmin } from "@/lib/auth/session";
+import { requireCatalogManager } from "@/lib/auth/session";
 import { getAdminProduct, getCatalogOptions } from "@/lib/data/catalog-admin";
 
 export const metadata: Metadata = { title: "Editar producto" };
@@ -13,7 +13,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export default async function EditProductPage(props: PageProps<"/panel/productos/[id]">) {
   if (!isSupabaseMode) redirect("/panel/productos");
-  await requireAdmin();
+  const session = await requireCatalogManager();
 
   const { id } = await props.params;
   if (!UUID.test(id)) notFound();
@@ -30,7 +30,12 @@ export default async function EditProductPage(props: PageProps<"/panel/productos
         title={detail.product.name}
         description={<ProductStatusBadges status={detail.product.status} published={detail.product.published} />}
       />
-      <ProductEditor detail={detail} categories={options.categories} collections={options.collections} />
+      <ProductEditor
+        detail={detail}
+        categories={options.categories}
+        collections={options.collections}
+        canDelete={session.dbRole === "admin"}
+      />
     </>
   );
 }

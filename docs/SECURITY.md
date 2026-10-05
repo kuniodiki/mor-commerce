@@ -18,7 +18,7 @@ Estado (2026-10-03): migraciones aplicadas al proyecto Supabase de **desarrollo*
 | Rol (DB) | UI | Alcance |
 |---|---|---|
 | `admin` | Administrador | Todo. Ubicaciones: todas (sin necesidad de filas en `user_locations`) |
-| `operation` | Operación | Catálogo activo; ubicaciones asignadas; sin costos/margen ni administración |
+| `operation` | Operación | **Gestiona el catálogo** (productos, variantes, SKU, precio de venta, fotos, publicación); ubicaciones asignadas; sin costos/margen, usuarios, roles ni ubicaciones |
 | `seller` | Vendedor | Catálogo activo; ubicaciones asignadas; sin costos, compras, usuarios ni datos ajenos |
 
 Un perfil con `active = false` no tiene acceso interno aunque su cuenta Auth exista: todas las funciones de
@@ -32,6 +32,7 @@ autorización exigen perfil activo, y la app cierra la sesión al intentar entra
 | `private.is_admin()` | `true` si es admin activo |
 | `private.is_staff()` | `true` si es cualquier rol activo |
 | `private.has_location(id)` | admin, o fila en `user_locations` con perfil activo |
+| `private.can_manage_catalog()` | admin u operation activos (gestión de catálogo) |
 
 `authenticated` tiene `USAGE` sobre `private` y `EXECUTE` solo sobre estas cuatro funciones (para evaluar políticas).
 No tiene privilegios sobre tablas de `private`. `private` no está en los esquemas expuestos por la API.
@@ -54,13 +55,14 @@ No tiene privilegios sobre tablas de `private`. `private` no está en los esquem
 | | DELETE | — | — | — | — (se desactiva) |
 | `collections` | SELECT | publicadas | todas | todas | todas |
 | | INSERT / UPDATE / DELETE | — | — | — | sí |
-| `products` | SELECT | publicados y activos | activos | activos | todos |
-| | INSERT / UPDATE | — | — | — | sí (reglas de publicación por trigger) |
+| `products` | SELECT | publicados y activos | activos | **todos** | todos |
+| | INSERT / UPDATE | — | — | **sí** | sí (reglas de publicación por trigger) |
 | | DELETE | — | — | — | solo `draft` (lo demás se archiva) |
-| `product_variants` | SELECT | activas de publicados | activas de productos activos | ídem | todas |
-| | INSERT / UPDATE / DELETE | — | — | — | sí |
-| `product_images` | SELECT | de publicados | de productos activos | ídem | todas |
-| | INSERT / UPDATE / DELETE | — | — | — | sí |
+| `product_variants` | SELECT | activas de publicados | activas de productos activos | **todas** | todas |
+| | INSERT / UPDATE | — | — | **sí** | sí |
+| | DELETE | — | — | — (se desactiva) | sí |
+| `product_images` | SELECT | de publicados | de productos activos | **todas** | todas |
+| | INSERT / UPDATE / DELETE | — | — | **sí** | sí |
 | `private.variant_costs` | cualquiera | — | — | — | solo RPC `admin_list_variant_costs` / `admin_set_variant_cost` |
 
 Funciones RPC (`public`, SECURITY DEFINER, `EXECUTE` revocado a `anon` y `public`):
@@ -78,8 +80,9 @@ modifica a sí mismo; **ningún administrador puede modificarse ni degradarse** 
 **no se asigna** por RPC; las ubicaciones deben existir; un usuario activo necesita al menos una ubicación.
 | `admin_list_variant_costs()` | admin | Costos (Fase 3 los calculará) |
 | `admin_set_variant_cost(variante, centavos)` | admin | Resguardo; sin cálculo de costo promedio todavía |
-| `admin_set_primary_image(imagen)` | admin | SECURITY INVOKER (RLS aplica). Cambia la principal en una transacción |
-| `admin_reorder_product_images(producto, imágenes[])` | admin | SECURITY INVOKER. Reordena en una transacción |
+| `catalog_set_primary_image(imagen)` | admin, operation | SECURITY INVOKER (RLS aplica). Cambia la principal en una transacción |
+| `catalog_reorder_product_images(producto, imágenes[])` | admin, operation | SECURITY INVOKER. Reordena en una transacción |
+| `admin_set_primary_image` / `admin_reorder_product_images` | admin | Heredadas (compatibilidad con el código desplegado antes de 2026-10-04); retirar tras desplegar |
 
 ## Reglas de integridad en base de datos
 
@@ -110,6 +113,19 @@ modifica a sí mismo; **ningún administrador puede modificarse ni degradarse** 
   Dashboard (ver “Configuración externa”).
 - El login devuelve un mensaje genérico ante credenciales inválidas.
 - La sesión vive en cookies (`@supabase/ssr`); no se usa localStorage para autenticación.
+
+## Catálogo gestionado por `operation` (2026-10-04)
+
+La cuenta de operación da de alta el catálogo real desde el local sin compartir la cuenta admin.
+
+- Base: migración `20261004120000_operation_catalog.sql` (`private.can_manage_catalog()`; políticas de
+  `products`, `product_variants`, `product_images` y `storage.objects` del bucket `product-images`; RPC `catalog_*`).
+- Servidor: `requireCatalogManager()` en `/panel/productos/nuevo` y `/panel/productos/[id]`; Server Actions de
+  catálogo con `assertCatalogManager()`; borrar productos/variantes sigue con `assertAdmin()`.
+- UI: “Nuevo producto”, editor, variantes, fotos, estado y publicación; sin botones de borrar (para retirar una
+  variante se marca inactiva) y sin costos.
+- Sigue SOLO admin: costos (`private.variant_costs` y sus RPC), usuarios, invitaciones, roles, ubicaciones,
+  categorías y colecciones, borrar productos/variantes, bucket `private-files`, matriz de permisos.
 
 ## Qué recibe cada rol en el panel
 
@@ -232,7 +248,7 @@ Nunca guardar correos o contraseñas reales en seeds, pruebas, SQL versionado ni
 
 | Bucket | Público | Lectura | Escritura |
 |---|---|---|---|
-| `product-images` | sí (URL pública) | cualquiera con la URL | solo admin (INSERT/UPDATE/DELETE en `storage.objects`) |
+| `product-images` | sí (URL pública) | cualquiera con la URL | admin y operation (INSERT/UPDATE/DELETE en `storage.objects`, `can_manage_catalog()`) |
 | `private-files` | no | solo admin (URL firmada) | solo admin |
 
 - Las rutas de imagen usan UUID; sin política de SELECT para `anon`, no se pueden listar.

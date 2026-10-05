@@ -79,6 +79,25 @@ export async function requireAdmin(): Promise<StaffSession> {
   return session;
 }
 
+/** Roles que gestionan el catálogo (productos, variantes, fotos, publicación). */
+const CATALOG_MANAGER_ROLES = new Set<Enums<"app_role">>(["admin", "operation"]);
+
+/** Páginas del editor de catálogo: admin u operation activos. */
+export async function requireCatalogManager(): Promise<StaffSession> {
+  const session = await requireStaff();
+  if (!CATALOG_MANAGER_ROLES.has(session.dbRole)) redirect("/panel?acceso=denegado");
+  return session;
+}
+
+/** Server Actions de catálogo: lanza si no es admin u operation activo (RLS también lo exige). */
+export async function assertCatalogManager(): Promise<StaffSession> {
+  const session = await getStaffSession();
+  if (!session || !session.active || !CATALOG_MANAGER_ROLES.has(session.dbRole)) {
+    throw new Error("No autorizado");
+  }
+  return session;
+}
+
 /** Para Server Actions: lanza en lugar de redirigir (la base también lo rechazaría por RLS). */
 export async function assertAdmin(): Promise<StaffSession> {
   const session = await getStaffSession();

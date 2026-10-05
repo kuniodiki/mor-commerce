@@ -107,6 +107,7 @@ Estados: **Hecho** · **En progreso** · **Pendiente** · **Bloqueado**
 | Tarea | Estado | Notas |
 |---|---|---|
 | Recuperación de contraseña (“Olvidé mi contraseña”) | Hecho y **probado** (rama `feat/password-recovery`, sin commit) | PKCE; respuesta neutra; sesión de recuperación verificada por `amr`; `test:panel` 29/29. Prueba con correo real desde Netlify: pendiente del propietario |
+| `operation` gestiona el catálogo (productos, variantes, precios, fotos, publicación) | Hecho y **probado** (rama `feat/operation-catalog`, sin commit; migración ya aplicada) | Costos, usuarios, roles, ubicaciones, borrados y bucket privado siguen solo admin. `test:rls` 85/85, `test:panel` 35/35 |
 
 ## Fases 3–6
 Ver `docs/MOR-PLAN.md §8`. Compras/inventario (3), venta y transferencias reales (4), reportes y carga inicial (5), puesta en marcha (6).

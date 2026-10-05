@@ -106,14 +106,14 @@ describe("CRUD de catálogo (admin)", () => {
   });
 
   test("cambia la imagen principal de un producto publicado en una sola transacción (RPC)", async () => {
-    const { error } = await A.client.rpc("admin_set_primary_image", { p_image_id: imageIds[1] });
+    const { error } = await A.client.rpc("catalog_set_primary_image", { p_image_id: imageIds[1] });
     assert.equal(error, null, error?.message);
     const { data } = await A.client.from("product_images").select("id").eq("product_id", productId).eq("is_primary", true);
     assert.deepEqual(data.map((r) => r.id), [imageIds[1]]);
   });
 
   test("reordena fotografías (RPC)", async () => {
-    const { error } = await A.client.rpc("admin_reorder_product_images", {
+    const { error } = await A.client.rpc("catalog_reorder_product_images", {
       p_product_id: productId,
       p_image_ids: [imageIds[1], imageIds[0]],
     });
@@ -151,9 +151,9 @@ describe("CRUD de catálogo (admin)", () => {
 
 describe("Editor de catálogo: vendedor sin acceso", () => {
   test("no usa las RPC del editor", async () => {
-    const r1 = await SE.client.rpc("admin_set_primary_image", { p_image_id: imageIds[0] });
+    const r1 = await SE.client.rpc("catalog_set_primary_image", { p_image_id: imageIds[0] });
     assert.equal(r1.error?.code, "42501");
-    const r2 = await SE.client.rpc("admin_reorder_product_images", { p_product_id: productId, p_image_ids: imageIds });
+    const r2 = await SE.client.rpc("catalog_reorder_product_images", { p_product_id: productId, p_image_ids: imageIds });
     assert.equal(r2.error?.code, "42501");
   });
   test("no borra fotografías ajenas en Storage", async () => {

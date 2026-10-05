@@ -34,9 +34,13 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     "users.manage",
     "locations.all",
   ],
-  // Inicialmente: ubicaciones asignadas (Poza Rica). Sin costos ni margen.
+  // Ubicaciones asignadas (Poza Rica). Gestiona el catálogo (productos,
+  // variantes, precios de venta, fotos, publicación). Sin costos, margen,
+  // usuarios, roles ni ubicaciones.
   operacion: [
     "catalog.view",
+    "catalog.manage",
+    "prices.manage",
     "inventory.view",
     "sales.create",
     "sales.view_own",
