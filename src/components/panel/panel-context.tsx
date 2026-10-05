@@ -112,3 +112,23 @@ export function usePanel(): PanelContextValue {
   if (!ctx) throw new Error("usePanel debe usarse dentro de <PanelProvider>");
   return ctx;
 }
+
+/**
+ * Ámbito con datos de catálogo para una página concreta (modo live): la página
+ * los carga en servidor con la sesión del usuario y los pasa aquí, en lugar de
+ * que el layout consulte todo el catálogo en cada navegación.
+ */
+export function PanelCatalogScope({
+  catalog,
+  children,
+}: {
+  catalog: Pick<PanelSnapshot, "products" | "variants">;
+  children: ReactNode;
+}) {
+  const ctx = usePanel();
+  const value = useMemo<PanelContextValue>(
+    () => ({ ...ctx, data: { ...ctx.data, products: catalog.products, variants: catalog.variants } }),
+    [ctx, catalog],
+  );
+  return <PanelContext.Provider value={value}>{children}</PanelContext.Provider>;
+}

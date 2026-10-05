@@ -153,6 +153,33 @@ Diseño: `docs/INVENTORY-3A-DESIGN.md`.
   reclasificación con `assertAdmin()`; después la RPC vuelve a validar todo.
 - Pruebas: `tests/rls/inventory.test.mjs` (38) y `tests/e2e/inventory-panel.test.mjs` (12).
 
+## Compras y recepciones (Fase 3B, 2026-10-05)
+
+Diseño: `docs/PURCHASING-3B-DESIGN.md`. Migraciones `20261005120000` y `20261005120100`.
+
+| | anon | seller | operation | admin |
+|---|---|---|---|---|
+| `suppliers` | — | — | — | SELECT, INSERT, UPDATE (sin DELETE) |
+| Órdenes, líneas, recepciones, correcciones (tablas) | — | — | — (solo RPC sanitizadas) | SELECT; escritura solo por RPC |
+| `private.purchase_order_item_costs` | — | — | — | — (solo RPC de admin) |
+| `receiving_orders`, `receiving_order_lines`, `purchase_receive`, `receipt_history` | — | — | sus ubicaciones (hoy Poza Rica) | todas |
+| `admin_purchase_*`, `purchase_receipt_correct` | — | — | — | sí |
+
+- 26 funciones nuevas: **16 RPC** (`public`, `SECURITY DEFINER`, `search_path = ''`, `EXECUTE` solo
+  `authenticated`) y **10 internas** (`private`, sin `EXECUTE` para `anon`/`authenticated`).
+- **Costos privados por esquema**: las tablas públicas de compras no contienen importes; el costo vive en
+  `private` y solo lo devuelven `admin_purchase_orders` / `admin_purchase_order_detail`, que calculan subtotales
+  y totales en la base.
+- **Operation** recibe solo datos operativos: folio, estado, proveedor (nombre/tipo), referencia externa,
+  producto, foto, SKU, cantidades pedidas/recibidas/pendientes y si la variante está contada. Nunca costo,
+  subtotal, total, moneda ni notas internas. Declara disponible/dañado solo en el acto de recepción; después
+  aplican las reglas de 3A (ajustes y reclasificación solo admin).
+- Triggers rechazan escrituras de `anon`/`authenticated` en compras y cualquier `UPDATE` de recepciones y
+  correcciones. Ninguna orden se borra (se cancela con motivo); proveedores se desactivan.
+- Recepción bloqueada si la variante está “Sin contar” en la ubicación destino.
+- Seller sin permisos nuevos; inactivo y anónimo sin acceso.
+- Pruebas: `tests/rls/purchasing.test.mjs` (55), `tests/e2e/purchasing-panel.test.mjs` (14).
+
 ## Qué recibe cada rol en el panel
 
 - La matriz rol → permisos (`src/lib/permissions.ts`) es **server-only**: no está en el JavaScript del navegador.
@@ -297,7 +324,7 @@ Nunca guardar correos o contraseñas reales en seeds, pruebas, SQL versionado ni
 
 ## Pruebas (`tests/rls/*.test.mjs`)
 
-> Estado actual (Fase 3A): `npm run test:rls` 123/123 y `npm run test:panel` 47/47. Todas las suites usan
+> Estado actual (Fase 3B): `npm run test:rls` 178/178 y `npm run test:panel` 63/63. Todas las suites usan
 > la salvaguarda de datos reales (`tests/helpers/real-data-guard.mjs`) y limpian solo IDs exactos propios;
 > reglas en `docs/INVENTORY-3A-DESIGN.md §11`. La sección siguiente describe la primera versión (42/42).
 

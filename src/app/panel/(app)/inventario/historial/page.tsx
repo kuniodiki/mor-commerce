@@ -16,6 +16,8 @@ const KIND: Record<InventoryHistoryRow["kind"], string> = {
   opening: "Conteo inicial",
   adjustment: "Ajuste",
   reclassification: "Reclasificación",
+  purchase_receipt: "Recepción de compra",
+  purchase_receipt_correction: "Corrección de recepción",
 };
 
 const REASON: Record<InventoryHistoryRow["reason"], string> = {
@@ -25,6 +27,8 @@ const REASON: Record<InventoryHistoryRow["reason"], string> = {
   count_correction: "Corrección de conteo",
   damaged: "Pieza dañada",
   recovered: "Pieza recuperada",
+  purchase_receipt: "Mercancía recibida",
+  receipt_correction: "Error de captura",
 };
 
 function signed(n: number) {
@@ -80,6 +84,7 @@ export default async function Page({ searchParams }: PageProps<"/panel/inventari
                       <p className="text-xs text-ink/50">
                         {formatDateTime(r.created_at)} · {r.actor_name}
                       </p>
+                      {r.reference ? <p className="font-mono text-[0.6875rem] text-ink/50">{r.reference}</p> : null}
                       {r.note ? <p className="mt-1 text-xs text-ink/70">{r.note}</p> : null}
                     </div>
                     <p className="text-right text-xs tabular-nums">
@@ -116,7 +121,10 @@ export default async function Page({ searchParams }: PageProps<"/panel/inventari
                           <span className="block font-mono text-[0.6875rem] text-ink/50">{r.sku}</span>
                         </td>
                       ) : null}
-                      <td className={td}>{KIND[r.kind]}</td>
+                      <td className={td}>
+                        {KIND[r.kind]}
+                        {r.reference ? <span className="block font-mono text-[0.6875rem] text-ink/50">{r.reference}</span> : null}
+                      </td>
                       <td className={td}>{REASON[r.reason]}</td>
                       <td className={`${td} text-right tabular-nums`}>{signed(r.available_delta)}</td>
                       <td className={`${td} text-right tabular-nums`}>{signed(r.damaged_delta)}</td>
