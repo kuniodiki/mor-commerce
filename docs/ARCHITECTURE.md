@@ -122,8 +122,8 @@ Patrón oficial vigente de `@supabase/ssr` para Next.js 16 (App Router + `proxy.
 | Rutas de acceso | `/panel/login`, `/panel/auth/confirm`, `/panel/cuenta/contrasena` | Sin registro público |
 | Datos públicos | `src/lib/data/catalog.ts` | demo / supabase (`anon`) / none |
 | Datos del panel | `src/lib/data/operations.ts` (demo) y `operations-live.ts` (Supabase, RLS) | Nunca carga costos |
-| Editor de catálogo | `src/lib/data/catalog-admin.ts`, `src/lib/catalog/admin-actions.ts`, `src/lib/catalog/parse.ts` | Server Actions con `assertAdmin()`; escritura con la sesión del admin (RLS) |
-| UI del editor | `src/components/panel/catalog/*`, rutas `/panel/productos/nuevo` y `/panel/productos/[id]` | `requireAdmin()` en servidor |
+| Editor de catálogo | `src/lib/data/catalog-admin.ts`, `src/lib/catalog/admin-actions.ts`, `src/lib/catalog/parse.ts` | Server Actions con `assertCatalogManager()` (borrados: `assertAdmin()`); escritura con la sesión del usuario (RLS) |
+| UI del editor | `src/components/panel/catalog/*`, rutas `/panel/productos/nuevo` y `/panel/productos/[id]` | `requireCatalogManager()` (admin u operation) en servidor |
 | Usuarios (admin) | `src/lib/users/admin-users.ts` (directorio vía RPC), `src/lib/users/admin-actions.ts` (invitar, gestionar acceso), `src/components/panel/settings/*` | Admin API solo en `inviteUser` (servidor) |
 | Aceptar invitación | `/panel/auth/callback` (cliente, plantilla estándar) y `/panel/auth/confirm` (servidor, token_hash/PKCE) | |
 | Permisos de UI | `src/lib/roles.ts` (cliente) y `src/lib/permissions.ts` (server-only, matriz) | El cliente solo recibe los permisos de su rol |

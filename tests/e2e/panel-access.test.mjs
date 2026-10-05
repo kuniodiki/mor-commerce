@@ -131,9 +131,12 @@ describe("Acceso", () => {
 // Gestión de usuarios: solo admin la recibe y solo admin puede ejecutarla
 // -----------------------------------------------------------------------------
 
-/** Busca el id público de una Server Action en el JavaScript que recibe el admin. */
-async function findActionId(name) {
-  const html = (await page("/panel/configuracion", cookies.admin)).html;
+/** Busca el id público de una Server Action en el JavaScript de una página. */
+async function findActionId(name, path = "/panel/configuracion", cookie = cookies.admin) {
+  const html = (await page(path, cookie)).html;
+  // Acciones pasadas como prop desde un Server Component: su id viaja en la carga RSC del HTML.
+  const inHtml = html.match(new RegExp(`\\\\"id\\\\":\\\\"([0-9a-f]{40,})\\\\",\\\\"bound\\\\":null,\\\\"name\\\\":\\\\"${name}\\\\"`));
+  if (inHtml) return inHtml[1];
   const srcs = [...html.matchAll(/src="(\/_next\/static\/[^"]+\.js)"/g)].map((m) => m[1]);
   for (const src of srcs) {
     const js = await (await fetch(`${BASE}${src}`)).text();
@@ -154,7 +157,7 @@ async function callAction(id, cookie, fields) {
     headers: { cookie, "Next-Action": id, Accept: "text/x-component" },
     body: fd,
   });
-  return { status: res.status, body: await res.text() };
+  return { status: res.status, redirect: res.headers.get("x-action-redirect"), body: await res.text() };
 }
 
 describe("Gestión de usuarios en /panel/configuracion", () => {
@@ -224,5 +227,72 @@ describe("Server Actions de usuarios llamadas directamente (sin UI)", () => {
       location_ids: "00000000-0000-0000-0000-000000000000",
     });
     assert.ok(r.body.includes("Rol inválido"), "el rol admin no se acepta en la invitación");
+  });
+});
+
+// -----------------------------------------------------------------------------
+// Catálogo: operation gestiona productos; seller no. Llamadas directas a las
+// Server Actions (no solo la interfaz).
+// -----------------------------------------------------------------------------
+describe("Catálogo por rol en el panel", () => {
+  let createId, deleteDraftId, categoryId, createdId;
+
+  before(async () => {
+    const nuevo = await page("/panel/productos/nuevo", cookies.operation);
+    assert.equal(nuevo.status, 200, "operation debía entrar a Nuevo producto");
+    // La categoría del formulario (el primer <option> con uuid de la página es el selector de ubicación).
+    categoryId = nuevo.html.match(/name="category_id"[^>]*>[\s\S]*?<option value="([0-9a-f-]{36})"/)?.[1];
+    createId = await findActionId("createProduct", "/panel/productos/nuevo", cookies.operation);
+    assert.ok(categoryId && createId, "faltan datos para la prueba");
+  });
+
+  test("operation ve «Nuevo producto» y no ve costos", async () => {
+    const { status, html } = await page("/panel/productos", cookies.operation);
+    assert.equal(status, 200);
+    assert.ok(html.includes('href="/panel/productos/nuevo"'), "debía ver Nuevo producto");
+    assert.ok(!html.includes("Costo demo") && !html.includes("costs.view"));
+  });
+
+  test("operation crea producto mediante la Server Action", async () => {
+    const r = await callAction(createId, cookies.operation, {
+      name: `Producto operación e2e ${Date.now()}`,
+      category_id: categoryId,
+      unit: "piece",
+    });
+    const redirect = (r.redirect ?? "").match(/\/panel\/productos\/([0-9a-f-]{36})/)?.[1];
+    assert.ok(redirect, `debía redirigir al editor: ${r.body.slice(-200)}`);
+    createdId = redirect;
+  });
+
+  test("operation abre el editor: variantes, fotos y publicación; sin borrar", async () => {
+    const { status, html } = await page(`/panel/productos/${createdId}`, cookies.operation);
+    assert.equal(status, 200);
+    for (const marker of ["Nueva variante", "Subir fotografía", "Publicación en la web", "Activar"]) {
+      assert.ok(html.includes(marker), `operation debía ver "${marker}"`);
+    }
+    assert.ok(!html.includes("Eliminar borrador"), "borrar es solo de admin");
+  });
+
+  test("operation NO puede borrar el borrador (acción directa con el id que ve el admin)", async () => {
+    deleteDraftId = await findActionId("deleteDraftProduct", `/panel/productos/${createdId}`, cookies.admin);
+    assert.ok(deleteDraftId, "no se encontró deleteDraftProduct");
+    const r = await callAction(deleteDraftId, cookies.operation, { product_id: createdId });
+    assert.ok(r.body.includes("No tienes permiso"), "borrar debía rechazarse para operation");
+  });
+
+  test("seller NO crea productos (acción directa) ni entra al editor", async () => {
+    const r = await callAction(createId, cookies.seller, { name: "Ataque seller", category_id: categoryId, unit: "piece" });
+    assert.ok(r.body.includes("No tienes permiso"));
+    const editor = await page(`/panel/productos/${createdId}`, cookies.seller);
+    assert.equal(editor.status, 307);
+  });
+
+  test("admin conserva el borrado (limpieza)", async () => {
+    const html = (await page(`/panel/productos/${createdId}`, cookies.admin)).html;
+    assert.ok(html.includes("Eliminar borrador"));
+    const r = await callAction(deleteDraftId, cookies.admin, { product_id: createdId });
+    assert.ok(!r.body.includes("No tienes permiso"));
+    const after = await page(`/panel/productos/${createdId}`, cookies.admin);
+    assert.equal(after.status, 404, "el borrador debía quedar eliminado");
   });
 });

@@ -414,6 +414,14 @@ export type Database = {
         }
         Returns: undefined
       }
+      catalog_reorder_product_images: {
+        Args: { p_image_ids: string[]; p_product_id: string }
+        Returns: undefined
+      }
+      catalog_set_primary_image: {
+        Args: { p_image_id: string }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "admin" | "operation" | "seller"

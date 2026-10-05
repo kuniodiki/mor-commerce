@@ -68,9 +68,9 @@ Solo un proyecto de **desarrollo**; nunca producción. Detalles de seguridad en 
    - Local (Docker Desktop): `npm run db:start` (aplica migraciones) → copiar URL y claves que imprime.
 3. Regenerar tipos: `npm run db:types:linked` (nube) o `npm run db:types` (local).
 4. Usuarios de prueba: `npm run test:users` (guarda contraseñas en `.env.test.local`, ignorado por git).
-5. Pruebas de seguridad, CRUD y usuarios: `npm run test:rls` (60/60).
+5. Pruebas de seguridad, CRUD, usuarios y catálogo de operación: `npm run test:rls` (85/85).
    Qué recibe cada rol, Server Actions directas y recuperación de contraseña: `npm run test:panel` con
-   `npm run dev` en marcha (29/29).
+   `npm run dev` en marcha (35/35).
    Con Node 20 los scripts usan `--experimental-websocket` (ya incluido en npm scripts); se recomienda Node 22.
 6. `npm run dev` → `/panel` pedirá acceso.
 

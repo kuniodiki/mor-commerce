@@ -49,6 +49,7 @@ before(async () => {
 
   const { data: cat, error: catErr } = await A.client.from("categories").select("id").eq("slug", "anillos").single();
   assert.equal(catErr, null, catErr?.message);
+  fx.categoryId = cat.id;
 
   const mk = async (suffix, status) => {
     const { data, error } = await A.client
@@ -171,9 +172,13 @@ describe("Operación Poza Rica (operation)", () => {
   test("no administra roles", async () => {
     assertError(await OP.client.rpc("admin_update_profile", { p_user_id: SE.userId, p_display_name: "x", p_role: "admin", p_active: true }), "admin_update_profile", "42501");
   });
-  test("no edita catálogo", async () => {
-    const res = await OP.client.from("products").update({ name: "hack" }).eq("id", fx.published).select("id");
-    assertDeniedOrEmpty(res, "update producto");
+  test("gestiona catálogo: ve también borradores (alta de catálogo desde el local)", async () => {
+    const { data } = await OP.client.from("products").select("id").eq("id", fx.draft);
+    assert.equal(data.length, 1);
+  });
+  test("no gestiona categorías ni borra productos (solo admin)", async () => {
+    assertDeniedOrEmpty(await OP.client.from("categories").update({ name: "hack" }).eq("id", fx.categoryId).select("id"), "categorías");
+    assertDeniedOrEmpty(await OP.client.from("products").delete().eq("id", fx.draft).select("id"), "borrar borrador");
   });
 });
 
@@ -193,13 +198,20 @@ describe("Escalamiento de privilegios (seller y operation)", () => {
       assertError(await u.client.from("user_locations").insert({ user_id: u.userId, location_id: xal.id }), "insert user_locations");
       assertError(await u.client.rpc("admin_set_user_locations", { p_user_id: u.userId, p_location_ids: [xal.id] }), "rpc ubicaciones", "42501");
     });
-    test(`${label} no escribe campos protegidos ni catálogo`, async () => {
+    test(`${label} no escribe campos protegidos`, async () => {
       const u = who();
       assertError(await u.client.from("profiles").insert({ id: randomUUID(), display_name: "x", role: "admin", active: true }), "insert profile");
-      assertError(await u.client.from("products").insert({ name: "x", slug: `x2-${tag.toLowerCase()}`, category_id: randomUUID() }), "insert producto");
       assertError(await u.client.from("locations").insert({ code: "HCK", name: "hack" }), "insert ubicación");
     });
   }
+  test("seller no escribe catálogo (categoría válida: el rechazo es de RLS, no de la FK)", async () => {
+    const res = await SE.client
+      .from("products")
+      .insert({ name: "x", slug: `x2-${tag.toLowerCase()}`, category_id: fx.categoryId });
+    assertError(res, "insert producto", "42501");
+    assertDeniedOrEmpty(await SE.client.from("products").update({ name: "hack" }).eq("id", fx.published).select("id"), "update producto");
+    assertDeniedOrEmpty(await SE.client.from("product_variants").update({ price_cents: 1 }).eq("product_id", fx.published).select("id"), "update variante");
+  });
   test("seller no sube archivos a Storage", async () => {
     const res = await SE.client.storage.from("product-images").upload(`tests/hack-${tag}.txt`, new Blob(["x"], { type: "image/png" }));
     assert.ok(res.error, "la subida debía rechazarse");

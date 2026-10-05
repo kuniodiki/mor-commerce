@@ -9,7 +9,7 @@ Reglas de negocio: `docs/MOR-PLAN.md §6–7`. Seguridad por tabla: [`docs/SECUR
 
 ## Implementado en Fase 2 (migraciones versionadas)
 
-> Estado: aplicadas al proyecto Supabase de desarrollo (`supabase migration list --linked`: local = remoto, 6 migraciones).
+> Estado: aplicadas al proyecto Supabase de desarrollo (`supabase migration list --linked`: local = remoto, 7 migraciones).
 > Tipos regenerados desde esa base (`npm run db:types:linked`).
 
 | Migración | Contenido |
@@ -19,6 +19,7 @@ Reglas de negocio: `docs/MOR-PLAN.md §6–7`. Seguridad por tabla: [`docs/SECUR
 | `20261003120200_storage.sql` | buckets `product-images` (público) y `private-files` (privado) + políticas en `storage.objects` |
 | `20261003120300_reference_data.sql` | categorías iniciales y ubicaciones Poza Rica / Puebla / Xalapa (datos reales, idempotente) |
 | `20261003130000_catalog_admin_rpcs.sql` | RPC atómicas del editor: `admin_set_primary_image`, `admin_reorder_product_images` |
+| `20261004120000_operation_catalog.sql` | `operation` gestiona catálogo: `private.can_manage_catalog()`, políticas de productos/variantes/imágenes/Storage, RPC `catalog_set_primary_image` y `catalog_reorder_product_images` |
 | `20261003140000_user_admin.sql` | Gestión de usuarios: `admin_list_users`, `admin_update_user_access`, `admin_provision_invited_user`; endurece `admin_update_profile` y `admin_set_user_locations` (sin asignar `admin`, sin tocar admins ni a uno mismo, ubicaciones válidas) |
 
 ### Enums (valores técnicos en inglés; etiquetas en español en la UI)

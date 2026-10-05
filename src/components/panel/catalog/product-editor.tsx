@@ -38,8 +38,11 @@ export function ProductEditor({
   detail,
   categories,
   collections,
+  canDelete,
 }: {
   detail: AdminProductDetail;
+  /** Borrar productos y variantes: solo admin (la base también lo exige). */
+  canDelete: boolean;
   categories: { id: string; name: string; active: boolean }[];
   collections: { id: string; name: string }[];
 }) {
@@ -98,11 +101,15 @@ export function ProductEditor({
                     <span className="text-xs text-ink/50">{formatMoney(v.price_cents)}</span>
                   </div>
                 </ActionForm>
-                <ActionForm action={deleteVariant} hidden={{ ...ids, variant_id: v.id }} inlineMessage className="mt-2">
-                  <SubmitButton size="sm" variant="ghost" className="text-danger">
-                    <Trash2 aria-hidden className="size-3.5" /> Eliminar variante
-                  </SubmitButton>
-                </ActionForm>
+                {canDelete ? (
+                  <ActionForm action={deleteVariant} hidden={{ ...ids, variant_id: v.id }} inlineMessage className="mt-2">
+                    <SubmitButton size="sm" variant="ghost" className="text-danger">
+                      <Trash2 aria-hidden className="size-3.5" /> Eliminar variante
+                    </SubmitButton>
+                  </ActionForm>
+                ) : (
+                  <p className="mt-2 text-[0.6875rem] text-ink/50">Para retirar una variante, márcala como inactiva.</p>
+                )}
               </li>
             ))}
           </ul>
@@ -244,7 +251,7 @@ export function ProductEditor({
           <p className="mt-3 text-xs text-ink/55">Material, medidas y cuidados vacíos se muestran como “Por documentar”.</p>
         </Surface>
 
-        {product.status === "draft" ? (
+        {canDelete && product.status === "draft" ? (
           <Surface title="Eliminar">
             <p className="mb-3 text-xs text-ink/60">Solo los borradores pueden eliminarse. Se borran también sus fotografías.</p>
             <ActionForm action={deleteDraftProduct} hidden={ids}>

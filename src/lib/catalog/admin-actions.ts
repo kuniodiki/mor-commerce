@@ -1,17 +1,18 @@
 "use server";
 /**
- * Server Actions del CRUD de catálogo (solo admin).
+ * Server Actions del CRUD de catálogo (admin y operation).
  *
  * Capas de seguridad:
- *  1. assertAdmin(): sesión válida + perfil admin activo (servidor).
- *  2. Escrituras con la sesión del usuario → RLS (solo admin escribe catálogo).
+ *  1. assertCatalogManager(): sesión válida + perfil admin u operation activo.
+ *     Borrar productos y variantes: solo admin (assertAdmin).
+ *  2. Escrituras con la sesión del usuario → RLS (private.can_manage_catalog()).
  *  3. Restricciones de base: SKU único, precio > 0, reglas de publicación.
  * El proxy NO cubre Server Actions: por eso cada acción verifica por sí misma.
  */
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { assertAdmin } from "@/lib/auth/session";
+import { assertAdmin, assertCatalogManager } from "@/lib/auth/session";
 import { PRODUCT_IMAGES_BUCKET } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 import {
@@ -58,10 +59,14 @@ function failed(message: string): ActionResult {
   return { ok: false, message, at: Date.now() };
 }
 
-/** Ejecuta una acción admin con manejo uniforme de errores. */
-async function adminAction(fn: () => Promise<string>): Promise<ActionResult> {
+/**
+ * Ejecuta una acción de catálogo con manejo uniforme de errores.
+ * Por defecto: admin u operation. `adminOnly`: solo admin (borrados).
+ */
+async function catalogAction(fn: () => Promise<string>, options?: { adminOnly?: boolean }): Promise<ActionResult> {
   try {
-    await assertAdmin();
+    if (options?.adminOnly) await assertAdmin();
+    else await assertCatalogManager();
     return done(await fn());
   } catch (error) {
     if (error instanceof ValidationError) return failed(error.message);
@@ -119,7 +124,7 @@ function productFields(formData: FormData) {
 /** Crea SIEMPRE un borrador sin publicar. */
 export async function createProduct(_prev: ActionResult, formData: FormData): Promise<ActionResult> {
   let newId: string | null = null;
-  const result = await adminAction(async () => {
+  const result = await catalogAction(async () => {
     const supabase = await createClient();
     const { data, error } = await supabase
       .from("products")
@@ -136,7 +141,7 @@ export async function createProduct(_prev: ActionResult, formData: FormData): Pr
 }
 
 export async function updateProduct(_prev: ActionResult, formData: FormData): Promise<ActionResult> {
-  return adminAction(async () => {
+  return catalogAction(async () => {
     const productId = id(formData.get("product_id"));
     const supabase = await createClient();
     const { error } = await supabase.from("products").update(productFields(formData)).eq("id", productId);
@@ -147,7 +152,7 @@ export async function updateProduct(_prev: ActionResult, formData: FormData): Pr
 }
 
 export async function setProductStatus(_prev: ActionResult, formData: FormData): Promise<ActionResult> {
-  return adminAction(async () => {
+  return catalogAction(async () => {
     const productId = id(formData.get("product_id"));
     const status = parseStatus(formData.get("status"));
     const supabase = await createClient();
@@ -163,7 +168,7 @@ export async function setProductStatus(_prev: ActionResult, formData: FormData):
 }
 
 export async function setProductPublished(_prev: ActionResult, formData: FormData): Promise<ActionResult> {
-  return adminAction(async () => {
+  return catalogAction(async () => {
     const productId = id(formData.get("product_id"));
     const published = formData.get("published") === "true";
     const supabase = await createClient();
@@ -178,7 +183,7 @@ export async function setProductPublished(_prev: ActionResult, formData: FormDat
 /** Solo borradores (RLS lo exige). Borra también sus fotografías del bucket. */
 export async function deleteDraftProduct(_prev: ActionResult, formData: FormData): Promise<ActionResult> {
   let deleted = false;
-  const result = await adminAction(async () => {
+  const result = await catalogAction(async () => {
     const productId = id(formData.get("product_id"));
     const supabase = await createClient();
     const { data: product } = await supabase.from("products").select("status").eq("id", productId).single();
@@ -191,7 +196,7 @@ export async function deleteDraftProduct(_prev: ActionResult, formData: FormData
     deleted = true;
     revalidateCatalog();
     return "Borrador eliminado.";
-  });
+  }, { adminOnly: true });
   if (deleted) redirect("/panel/productos");
   return result;
 }
@@ -214,7 +219,7 @@ function variantFields(formData: FormData) {
 }
 
 export async function createVariant(_prev: ActionResult, formData: FormData): Promise<ActionResult> {
-  return adminAction(async () => {
+  return catalogAction(async () => {
     const productId = id(formData.get("product_id"));
     const supabase = await createClient();
     const { count } = await supabase.from("product_variants").select("id", { count: "exact", head: true }).eq("product_id", productId);
@@ -228,7 +233,7 @@ export async function createVariant(_prev: ActionResult, formData: FormData): Pr
 }
 
 export async function updateVariant(_prev: ActionResult, formData: FormData): Promise<ActionResult> {
-  return adminAction(async () => {
+  return catalogAction(async () => {
     const productId = id(formData.get("product_id"));
     const variantId = id(formData.get("variant_id"));
     const supabase = await createClient();
@@ -240,7 +245,7 @@ export async function updateVariant(_prev: ActionResult, formData: FormData): Pr
 }
 
 export async function deleteVariant(_prev: ActionResult, formData: FormData): Promise<ActionResult> {
-  return adminAction(async () => {
+  return catalogAction(async () => {
     const productId = id(formData.get("product_id"));
     const variantId = id(formData.get("variant_id"));
     const supabase = await createClient();
@@ -248,7 +253,7 @@ export async function deleteVariant(_prev: ActionResult, formData: FormData): Pr
     check(error);
     revalidateCatalog(productId);
     return "Variante eliminada.";
-  });
+  }, { adminOnly: true });
 }
 
 // -----------------------------------------------------------------------------
@@ -256,7 +261,7 @@ export async function deleteVariant(_prev: ActionResult, formData: FormData): Pr
 // -----------------------------------------------------------------------------
 
 export async function uploadProductImage(_prev: ActionResult, formData: FormData): Promise<ActionResult> {
-  return adminAction(async () => {
+  return catalogAction(async () => {
     const productId = id(formData.get("product_id"));
     const file = formData.get("file");
     if (!(file instanceof File) || file.size === 0) throw new ValidationError("Selecciona una fotografía.");
@@ -289,7 +294,7 @@ export async function uploadProductImage(_prev: ActionResult, formData: FormData
 }
 
 export async function updateImageAlt(_prev: ActionResult, formData: FormData): Promise<ActionResult> {
-  return adminAction(async () => {
+  return catalogAction(async () => {
     const productId = id(formData.get("product_id"));
     const imageId = id(formData.get("image_id"));
     const supabase = await createClient();
@@ -304,11 +309,11 @@ export async function updateImageAlt(_prev: ActionResult, formData: FormData): P
 }
 
 export async function setPrimaryImage(_prev: ActionResult, formData: FormData): Promise<ActionResult> {
-  return adminAction(async () => {
+  return catalogAction(async () => {
     const productId = id(formData.get("product_id"));
     const imageId = id(formData.get("image_id"));
     const supabase = await createClient();
-    const { error } = await supabase.rpc("admin_set_primary_image", { p_image_id: imageId });
+    const { error } = await supabase.rpc("catalog_set_primary_image", { p_image_id: imageId });
     check(error);
     revalidateCatalog(productId);
     return "Imagen principal actualizada.";
@@ -316,7 +321,7 @@ export async function setPrimaryImage(_prev: ActionResult, formData: FormData): 
 }
 
 export async function moveImage(_prev: ActionResult, formData: FormData): Promise<ActionResult> {
-  return adminAction(async () => {
+  return catalogAction(async () => {
     const productId = id(formData.get("product_id"));
     const imageId = id(formData.get("image_id"));
     const direction = formData.get("direction") === "up" ? -1 : 1;
@@ -332,7 +337,7 @@ export async function moveImage(_prev: ActionResult, formData: FormData): Promis
     const to = from + direction;
     if (from < 0 || to < 0 || to >= ids.length) return "Sin cambios.";
     [ids[from], ids[to]] = [ids[to], ids[from]];
-    const { error } = await supabase.rpc("admin_reorder_product_images", { p_product_id: productId, p_image_ids: ids });
+    const { error } = await supabase.rpc("catalog_reorder_product_images", { p_product_id: productId, p_image_ids: ids });
     check(error);
     revalidateCatalog(productId);
     return "Orden actualizado.";
@@ -340,7 +345,7 @@ export async function moveImage(_prev: ActionResult, formData: FormData): Promis
 }
 
 export async function deleteImage(_prev: ActionResult, formData: FormData): Promise<ActionResult> {
-  return adminAction(async () => {
+  return catalogAction(async () => {
     const productId = id(formData.get("product_id"));
     const imageId = id(formData.get("image_id"));
     const supabase = await createClient();
