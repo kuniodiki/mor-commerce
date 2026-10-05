@@ -16,8 +16,8 @@
     "db:types": "supabase gen types typescript --local --schema public > src/types/database.types.ts",
     "db:types:linked": "supabase gen types typescript --linked --schema public > src/types/database.types.ts",
     "test:users": "node --experimental-websocket scripts/dev/setup-test-users.mjs",
-    "test:rls": "node --experimental-websocket --test tests/rls/",
-    "test:panel": "node --experimental-websocket --test tests/e2e/"
+    "test:rls": "node --experimental-websocket --test --test-concurrency=1 tests/rls/",
+    "test:panel": "node --experimental-websocket --test --test-concurrency=1 tests/e2e/"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

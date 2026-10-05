@@ -13,6 +13,7 @@ import { randomUUID } from "node:crypto";
 import { after, before, describe, test } from "node:test";
 import { createClient } from "@supabase/supabase-js";
 import { loadDevEnv } from "../../scripts/dev/env.mjs";
+import { createRealDataGuard } from "../helpers/real-data-guard.mjs";
 
 const { url, publishableKey } = loadDevEnv({ requireTestUsers: true });
 const opts = { auth: { persistSession: false, autoRefreshToken: false } };
@@ -40,6 +41,10 @@ let A, SE;
 let productId;
 const paths = [];
 const imageIds = [];
+
+// Salvaguarda: lo que existía antes de la suite debe seguir existiendo después.
+const guard = createRealDataGuard(loadDevEnv({ requireSecret: true }));
+before(() => guard.snapshot());
 
 before(async () => {
   [A, SE] = await Promise.all([signedIn("ADMIN"), signedIn("SELLER")]);
@@ -163,3 +168,6 @@ describe("Editor de catálogo: vendedor sin acceso", () => {
     assert.equal(res.status, 200, "la fotografía debe seguir existiendo");
   });
 });
+
+// Después de la limpieza propia de la suite (los hooks after corren en orden).
+after(() => guard.verify());

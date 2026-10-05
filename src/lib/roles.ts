@@ -11,6 +11,7 @@ export type Permission =
   | "catalog.manage"
   | "prices.manage"
   | "inventory.view"
+  | "inventory.open"
   | "inventory.adjust"
   | "sales.create"
   | "sales.view_own"

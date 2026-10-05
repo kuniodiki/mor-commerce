@@ -17,6 +17,7 @@ import { after, before, describe, test } from "node:test";
 import { createClient } from "@supabase/supabase-js";
 import { createServerClient } from "@supabase/ssr";
 import { loadDevEnv } from "../../scripts/dev/env.mjs";
+import { createRealDataGuard } from "../helpers/real-data-guard.mjs";
 
 const { url, publishableKey, secretKey } = loadDevEnv({ requireSecret: true });
 const BASE = process.env.PANEL_BASE_URL ?? "http://localhost:3000";
@@ -98,6 +99,10 @@ async function openRecoveryLink() {
   mergeCookies(jar, res);
   return { res, jar };
 }
+
+// Salvaguarda: lo que existía antes de la suite debe seguir existiendo después.
+const guard = createRealDataGuard(loadDevEnv({ requireSecret: true }));
+before(() => guard.snapshot());
 
 before(async () => {
   const health = await fetch(`${BASE}/panel/login`).catch(() => null);
@@ -230,3 +235,6 @@ describe("Recuperación de contraseña", () => {
     assert.ok(!Object.keys(data ?? {}).some((k) => /pass/i.test(k)), "profiles no tiene columnas de contraseña");
   });
 });
+
+// Después de la limpieza propia de la suite (los hooks after corren en orden).
+after(() => guard.verify());

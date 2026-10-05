@@ -15,6 +15,7 @@ import { randomUUID } from "node:crypto";
 import { after, before, describe, test } from "node:test";
 import { createClient } from "@supabase/supabase-js";
 import { loadDevEnv } from "../../scripts/dev/env.mjs";
+import { createRealDataGuard } from "../helpers/real-data-guard.mjs";
 
 const { url, publishableKey, secretKey } = loadDevEnv({ requireSecret: true, requireTestUsers: true });
 const opts = { auth: { persistSession: false, autoRefreshToken: false } };
@@ -42,6 +43,10 @@ async function invitedAccount(label, name) {
 }
 
 let A, OP, SE, IN, loc;
+
+// Salvaguarda: lo que existía antes de la suite debe seguir existiendo después.
+const guard = createRealDataGuard(loadDevEnv({ requireSecret: true }));
+before(() => guard.snapshot());
 
 before(async () => {
   [A, OP, SE, IN] = await Promise.all(["ADMIN", "OPERATION", "SELLER", "INACTIVE"].map(signedIn));
@@ -277,3 +282,6 @@ describe("Operation, seller e inactivo: sin gestión de usuarios", () => {
     assert.equal(data.users.filter((u) => u.email?.startsWith("ataque.")).length, 0);
   });
 });
+
+// Después de la limpieza propia de la suite (los hooks after corren en orden).
+after(() => guard.verify());

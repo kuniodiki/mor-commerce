@@ -9,7 +9,7 @@ Reglas de negocio: `docs/MOR-PLAN.md §6–7`. Seguridad por tabla: [`docs/SECUR
 
 ## Implementado en Fase 2 (migraciones versionadas)
 
-> Estado: aplicadas al proyecto Supabase de desarrollo (`supabase migration list --linked`: local = remoto, 7 migraciones).
+> Estado: aplicadas al proyecto Supabase de desarrollo (`supabase migration list --linked`: local = remoto, 9 migraciones).
 > Tipos regenerados desde esa base (`npm run db:types:linked`).
 
 | Migración | Contenido |
@@ -20,6 +20,8 @@ Reglas de negocio: `docs/MOR-PLAN.md §6–7`. Seguridad por tabla: [`docs/SECUR
 | `20261003120300_reference_data.sql` | categorías iniciales y ubicaciones Poza Rica / Puebla / Xalapa (datos reales, idempotente) |
 | `20261003130000_catalog_admin_rpcs.sql` | RPC atómicas del editor: `admin_set_primary_image`, `admin_reorder_product_images` |
 | `20261004120000_operation_catalog.sql` | `operation` gestiona catálogo: `private.can_manage_catalog()`, políticas de productos/variantes/imágenes/Storage, RPC `catalog_set_primary_image` y `catalog_reorder_product_images` |
+| `20261004130000_inventory_ledger.sql` | **Fase 3A**: enums `inventory_bucket`/`inventory_movement_type`/`inventory_reason`, `inventory_operations`, `inventory_movements`, `inventory_balances`, triggers de inmutabilidad, RLS de solo lectura, RPC `inventory_open`, `inventory_adjust`, `inventory_reclassify`, `inventory_history`, `admin_inventory_reconciliation` |
+| `20261004140000_inventory_idempotency_race.sql` | **Fase 3A**: corrige la respuesta de reintentos simultáneos con la misma clave (re-comprobación tras el conflicto/bloqueo) |
 | `20261003140000_user_admin.sql` | Gestión de usuarios: `admin_list_users`, `admin_update_user_access`, `admin_provision_invited_user`; endurece `admin_update_profile` y `admin_set_user_locations` (sin asignar `admin`, sin tocar admins ni a uno mismo, ubicaciones válidas) |
 
 ### Enums (valores técnicos en inglés; etiquetas en español en la UI)
@@ -52,8 +54,9 @@ formularios convierten pesos ↔ centavos en la frontera. `null` = “Precio por
 
 ### Fuera de Fase 2 (sin tablas todavía)
 
-Proveedores, compras, recepciones, saldos y movimientos de inventario, ventas, pagos, transferencias,
-devoluciones, clientes y auditoría: diseño abajo, implementación en Fases 3–5. La variante ya está preparada para
+Proveedores, compras, recepciones, ventas, pagos, transferencias, devoluciones, clientes y auditoría:
+diseño abajo, implementación en Fases 3B–5. **Saldos y movimientos de inventario: implementados en 3A** (ver
+“Inventario”). La variante ya está preparada para
 stock (`min_stock`) y para referencia de proveedor (tabla `supplier_products` futura con `variant_id`).
 
 ---
@@ -166,26 +169,37 @@ Costo puesto en México = mercancía + gastos atribuibles. Costo promedio ponder
 (`private.variant_costs`). Transferencias conservan costo. Cada línea de venta guarda el costo vigente.
 Sin costo → margen “pendiente”, nunca costo cero.
 
-## Inventario
+## Inventario (implementado en Fase 3A)
+
+Diseño completo, RPC, idempotencia, concurrencia y conciliación: `docs/INVENTORY-3A-DESIGN.md`.
+
+### `inventory_operations` (documento, uno por operación lógica)
+id, kind (`opening | adjustment | reclassification`), variant_id, location_id, reason, note, reference,
+**idempotency_key unique**, request_fingerprint (SHA-256 de los parámetros), result (cantidades), created_by,
+created_at (UTC). Inmutable.
+
+### `inventory_movements` (libro mayor inmutable)
+id (identity), operation_id, variant_id, location_id, movement_type, bucket (`available | reserved |
+in_transit | damaged`), delta (≠ 0), reason, idempotency_key, created_by, created_at. Sin `UPDATE` para nadie;
+sin `INSERT`/`DELETE` para usuarios del panel. Una sola línea `opening` por variante/ubicación/bucket.
 
 ### `inventory_balances` (variante × ubicación)
 | Campo | Notas |
 |---|---|
-| variant_id, location_id | PK compuesta |
-| on_hand | Existencia vendible física |
-| reserved | Reservas activas. **Disponible = on_hand − reserved** |
-| in_transit | Despachado hacia esta ubicación, no recibido |
+| variant_id, location_id | PK compuesta. **La fila existe solo tras la apertura**: sin fila = “Sin contar” |
+| available | Vendible. Fila con `available = 0` = “Agotado” |
+| reserved, in_transit | Preparados para fases futuras (0 en 3A) |
 | damaged | No vendible |
-| min_stock | null = usar el de la variante |
+| on_hand | Generada: available + reserved + damaged (físico en la ubicación) |
+| opening_operation_id, opened_by, opened_at | Documento de apertura |
+| last_movement_id, updated_at | |
 
-Restricción `CHECK` contra negativos. Bloqueo de fila (`SELECT … FOR UPDATE`) en operaciones.
+`CHECK ≥ 0` en cada bucket. Bloqueo de fila (`SELECT … FOR UPDATE`) en ajustes y reclasificaciones.
+Saldo de cada bucket = suma de `delta` del ledger (`admin_inventory_reconciliation`). Una apertura 0/0 no
+crea líneas: la demuestran el documento y la fila de balance.
 
-### `inventory_movements` (libro mayor inmutable)
-id, variant_id, location_id, type (`apertura | recepcion_compra | venta | devolucion | transferencia_salida |
-transferencia_entrada | ajuste | dano`), quantity (+/−), bucket (`disponible | transito | danado`),
-unit_cost_cents (privado), reference_type, reference_id, reason, created_by, created_at.
-Los saldos deben poder reconstruirse desde los movimientos. Inventario inicial = movimientos `apertura` tras conteo físico.
-Ajustes: solo admin y con motivo.
+Futuro (fuera de 3A): movimientos de recepción de compra, venta, devolución y transferencia se añadirán como
+nuevos valores de `inventory_movement_type` (aditivo); el costo unitario irá en el esquema privado.
 
 ## Ventas
 

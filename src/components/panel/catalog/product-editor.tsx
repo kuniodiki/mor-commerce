@@ -106,6 +106,7 @@ export function ProductEditor({
                     <SubmitButton size="sm" variant="ghost" className="text-danger">
                       <Trash2 aria-hidden className="size-3.5" /> Eliminar variante
                     </SubmitButton>
+                    <span className="ml-2 text-[0.6875rem] text-ink/50">Con inventario registrado no se borra: márcala inactiva.</span>
                   </ActionForm>
                 ) : (
                   <p className="mt-2 text-[0.6875rem] text-ink/50">Para retirar una variante, márcala como inactiva.</p>
@@ -253,7 +254,10 @@ export function ProductEditor({
 
         {canDelete && product.status === "draft" ? (
           <Surface title="Eliminar">
-            <p className="mb-3 text-xs text-ink/60">Solo los borradores pueden eliminarse. Se borran también sus fotografías.</p>
+            <p className="mb-3 text-xs text-ink/60">
+              Solo los borradores sin inventario registrado pueden eliminarse. Se borran también sus fotografías. Si ya
+              tiene inventario, archívalo para conservar el historial.
+            </p>
             <ActionForm action={deleteDraftProduct} hidden={ids}>
               <SubmitButton variant="ghost" className="text-danger">
                 <Trash2 aria-hidden className="size-4" /> Eliminar borrador

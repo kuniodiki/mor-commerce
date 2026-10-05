@@ -106,11 +106,26 @@ Estados: **Hecho** · **En progreso** · **Pendiente** · **Bloqueado**
 
 | Tarea | Estado | Notas |
 |---|---|---|
-| Recuperación de contraseña (“Olvidé mi contraseña”) | Hecho y **probado** (rama `feat/password-recovery`, sin commit) | PKCE; respuesta neutra; sesión de recuperación verificada por `amr`; `test:panel` 29/29. Prueba con correo real desde Netlify: pendiente del propietario |
-| `operation` gestiona el catálogo (productos, variantes, precios, fotos, publicación) | Hecho y **probado** (rama `feat/operation-catalog`, sin commit; migración ya aplicada) | Costos, usuarios, roles, ubicaciones, borrados y bucket privado siguen solo admin. `test:rls` 85/85, `test:panel` 35/35 |
+| Recuperación de contraseña (“Olvidé mi contraseña”) | Hecho, **probado** y desplegado (`2173aa9`) | PKCE; respuesta neutra; sesión de recuperación verificada por `amr`; `test:panel` 29/29. Desplegado en Netlify |
+| `operation` gestiona el catálogo (productos, variantes, precios, fotos, publicación) | Hecho, **probado** y desplegado (`3ec5ca8`); prueba manual desde el celular OK | Costos, usuarios, roles, ubicaciones, borrados y bucket privado siguen solo admin. `test:rls` 85/85, `test:panel` 35/35 |
 
-## Fases 3–6
-Ver `docs/MOR-PLAN.md §8`. Compras/inventario (3), venta y transferencias reales (4), reportes y carga inicial (5), puesta en marcha (6).
+## Fase 3A — Inventario inicial y movimientos
+
+Rama `feat/phase-3a-inventory` (sin commit). Diseño: `docs/INVENTORY-3A-DESIGN.md`.
+
+| Tarea | Estado | Notas |
+|---|---|---|
+| Diseño del modelo (aprobado con ajustes) | Hecho | Documento + documento/ledger/balance, idempotencia, concurrencia, conciliación |
+| Migración `20261004130000_inventory_ledger.sql` | Hecha y **aplicada** | Aditiva; dry-run revisado; compatible con `3ec5ca8` |
+| Migración `20261004140000_inventory_idempotency_race.sql` | Hecha y **aplicada** | Corrige la respuesta de reintentos simultáneos con la misma clave (hallazgo de las pruebas) |
+| RPC apertura / ajuste / reclasificación / historial / conciliación | Hecho y **probado** | `tests/rls/inventory.test.mjs` 38/38 (incluye las 21 pruebas mínimas) |
+| Server Actions + `/panel/inventario` + `/panel/inventario/historial` | Hecho y **probado** | `tests/e2e/inventory-panel.test.mjs` 12/12. Revisión visual en celular: pendiente del propietario |
+| Borrado bloqueado de variantes/productos con inventario | Hecho y **probado** | Mensaje claro en el editor |
+| Salvaguarda de datos reales en todas las suites + limpieza por IDs exactos | Hecho | `tests/helpers/real-data-guard.mjs`, `tests/helpers/inventory-fixture.mjs`; suites en serie |
+| Seller | Sin cambios | No recibe permisos de inventario en 3A |
+
+## Fases 3B–6
+Ver `docs/MOR-PLAN.md §8`. Proveedores/compras/recepciones/costo (3B+), venta y transferencias reales (4), reportes y carga inicial (5), puesta en marcha (6).
 
 ## Pendientes técnicos
 
