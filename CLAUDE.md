@@ -15,6 +15,7 @@
 - Fuentes de datos (`NEXT_PUBLIC_DATA_SOURCE`): demo | supabase | none, nunca mezcladas.
 - La matriz de permisos (`src/lib/permissions.ts`) es server-only; el cliente solo recibe los permisos de su rol. No importar la matriz en componentes cliente.
 - Catálogo: admin y operation lo gestionan (`can_manage_catalog`); borrar productos/variantes, categorías, colecciones y costos son solo admin.
+- Inventario (3A): solo por RPC `inventory_*` (ledger inmutable, balances proyectados, idempotencia). Apertura: admin u operation en sus ubicaciones, una vez; ajustes y reclasificación: solo admin; seller sin acceso. Pruebas: limpiar solo IDs exactos propios + `real-data-guard` (ver `docs/INVENTORY-3A-DESIGN.md §11`).
 - Usuarios: el panel solo asigna `operation`/`seller`; crear o promover `admin` es SQL del propietario. Nunca borrar usuarios: desactivar. Admin API (secret key) solo en Server Actions con `assertAdmin()`.
 - Nunca usar correos/contraseñas reales en seeds, tests, SQL o docs. Usuarios de prueba: `*@mor-commerce.test`.
 - Acceso a datos solo a través de `src/lib/data/*`. Tipos de dominio en `src/types/domain.ts`.

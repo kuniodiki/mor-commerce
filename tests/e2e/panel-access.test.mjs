@@ -10,9 +10,10 @@
  * Uso: npm run test:panel
  */
 import assert from "node:assert/strict";
-import { before, describe, test } from "node:test";
+import { after, before, describe, test } from "node:test";
 import { createServerClient } from "@supabase/ssr";
 import { loadDevEnv } from "../../scripts/dev/env.mjs";
+import { createRealDataGuard } from "../helpers/real-data-guard.mjs";
 
 const { url, publishableKey } = loadDevEnv({ requireTestUsers: true });
 const BASE = process.env.PANEL_BASE_URL ?? "http://localhost:3000";
@@ -50,6 +51,10 @@ const ADMIN_ONLY = [
 ];
 
 let cookies;
+// Salvaguarda: lo que existía antes de la suite debe seguir existiendo después.
+const guard = createRealDataGuard(loadDevEnv({ requireSecret: true }));
+before(() => guard.snapshot());
+
 before(async () => {
   const health = await fetch(`${BASE}/panel/login`).catch(() => null);
   assert.ok(health, `No hay servidor en ${BASE}. Ejecuta npm run dev.`);
@@ -296,3 +301,6 @@ describe("Catálogo por rol en el panel", () => {
     assert.equal(after.status, 404, "el borrador debía quedar eliminado");
   });
 });
+
+// Después de la limpieza propia de la suite (los hooks after corren en orden).
+after(() => guard.verify());

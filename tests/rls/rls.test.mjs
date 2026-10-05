@@ -13,6 +13,7 @@ import { randomUUID } from "node:crypto";
 import { after, before, describe, test } from "node:test";
 import { createClient } from "@supabase/supabase-js";
 import { loadDevEnv } from "../../scripts/dev/env.mjs";
+import { createRealDataGuard } from "../helpers/real-data-guard.mjs";
 
 const { url, publishableKey } = loadDevEnv({ requireTestUsers: true });
 const opts = { auth: { persistSession: false, autoRefreshToken: false } };
@@ -43,6 +44,10 @@ const anon = createClient(url, publishableKey, opts);
 let A, OP, SE, IN; // admin, operation PZR, seller PUE, inactivo
 const tag = randomUUID().slice(0, 8).toUpperCase();
 const fx = {}; // fixtures
+
+// Salvaguarda: lo que existía antes de la suite debe seguir existiendo después.
+const guard = createRealDataGuard(loadDevEnv({ requireSecret: true }));
+before(() => guard.snapshot());
 
 before(async () => {
   [A, OP, SE, IN] = await Promise.all(["ADMIN", "OPERATION", "SELLER", "INACTIVE"].map(signedIn));
@@ -265,3 +270,6 @@ describe("Reglas de catálogo en base de datos", () => {
     assertError(await A.client.from("product_images").delete().eq("id", img.id), "borrar imagen principal", "23514");
   });
 });
+
+// Después de la limpieza propia de la suite (los hooks after corren en orden).
+after(() => guard.verify());

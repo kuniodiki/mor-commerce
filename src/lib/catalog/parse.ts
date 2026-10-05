@@ -90,6 +90,10 @@ export function dbErrorMessage(error: { code?: string; message: string }): strin
     case "42501":
       return "No tienes permiso para esta operación.";
     case "23503":
+      // FK RESTRICT del inventario (Fase 3A): el historial no se pierde.
+      if (error.message.includes("inventory_")) {
+        return "No se puede borrar: tiene inventario registrado y su historial debe conservarse. Marca la variante como inactiva o archiva el producto.";
+      }
       return "Referencia inválida (categoría o colección inexistente).";
     default:
       return "No se pudo guardar. Intenta de nuevo.";

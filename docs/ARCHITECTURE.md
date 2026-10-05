@@ -140,7 +140,8 @@ ningún dato demo, y en modo `demo` no se consulta Supabase.
 |---|---|---|---|
 | Web pública | productos “Datos de prueba” | productos publicados reales | estados vacíos |
 | `/panel` | demo sin login, vista de rol | login real, perfil activo, RLS | aviso “sin fuente de datos” |
-| POS, ventas, inventario | demo | “Disponible en la Fase 3/4” | — |
+| Inventario | demo | real (Fase 3A): conteo inicial, existencias, ajustes admin, historial, conciliación | — |
+| POS, ventas, compras, transferencias | demo | “Disponible en una siguiente fase” | — |
 
 ### Estructura del panel
 
@@ -186,3 +187,4 @@ src/app/panel/
 | `npm run test:users` | Crea usuarios de prueba (exige `MOR_SUPABASE_ENV=development`) |
 | `npm run test:rls` | Pruebas de seguridad directas contra Supabase |
 | `npm run test:panel` | Qué HTML/RSC recibe cada rol (requiere servidor en marcha) |
+| `node --experimental-websocket scripts/dev/check-leftovers.mjs` | Informe de solo lectura: datos temporales que hayan quedado tras las pruebas |

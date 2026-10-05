@@ -18,6 +18,7 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     "catalog.manage",
     "prices.manage",
     "inventory.view",
+    "inventory.open",
     "inventory.adjust",
     "sales.create",
     "sales.view_own",
@@ -35,13 +36,14 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     "locations.all",
   ],
   // Ubicaciones asignadas (Poza Rica). Gestiona el catálogo (productos,
-  // variantes, precios de venta, fotos, publicación). Sin costos, margen,
-  // usuarios, roles ni ubicaciones.
+  // variantes, precios de venta, fotos, publicación) y registra el conteo
+  // inicial de inventario. Sin ajustes, costos, margen, usuarios, roles ni ubicaciones.
   operacion: [
     "catalog.view",
     "catalog.manage",
     "prices.manage",
     "inventory.view",
+    "inventory.open",
     "sales.create",
     "sales.view_own",
     "sales.view_location",
@@ -72,6 +74,7 @@ export const PERMISSION_LABELS: Array<[Permission, string]> = [
   ["margin.view", "Ver margen"],
   ["purchases.manage", "Gestionar compras"],
   ["receipts.confirm", "Confirmar recepciones"],
+  ["inventory.open", "Registrar conteo inicial"],
   ["inventory.adjust", "Ajustes de inventario"],
   ["transfers.create", "Crear transferencias"],
   ["transfers.receive", "Recibir transferencias"],

@@ -127,6 +127,32 @@ La cuenta de operación da de alta el catálogo real desde el local sin comparti
 - Sigue SOLO admin: costos (`private.variant_costs` y sus RPC), usuarios, invitaciones, roles, ubicaciones,
   categorías y colecciones, borrar productos/variantes, bucket `private-files`, matriz de permisos.
 
+## Inventario (Fase 3A, 2026-10-04)
+
+Migraciones `20261004130000_inventory_ledger.sql` y `20261004140000_inventory_idempotency_race.sql`.
+Diseño: `docs/INVENTORY-3A-DESIGN.md`.
+
+| | anon | seller | operation | admin |
+|---|---|---|---|---|
+| Leer `inventory_balances` / `inventory_operations` / `inventory_movements` | no (sin grant) | **no** (sin permisos nuevos en 3A) | sus ubicaciones (hoy Poza Rica) | todas |
+| `inventory_open` (conteo inicial, una vez por variante + ubicación) | no | no | sus ubicaciones; variante activa; producto `draft`/`active` | sí |
+| `inventory_adjust`, `inventory_reclassify` | no | no | **no** | sí |
+| `inventory_history` | no | no | sus ubicaciones | sí |
+| `admin_inventory_reconciliation` (solo lectura, no corrige) | no | no | no | sí |
+
+- El navegador no escribe ninguna tabla de inventario: `authenticated` solo tiene `SELECT`. Además, triggers
+  rechazan `INSERT`/`DELETE` de `anon`/`authenticated` y **cualquier** `UPDATE` de documentos y movimientos.
+- Las RPC son `SECURITY DEFINER` con `search_path = ''`; el actor es `auth.uid()`, nunca un dato del
+  formulario. Validan rol activo, ubicación asignada y activa, variante, cantidades (0–100 000), motivo y
+  coherencia de signo, e idempotencia (misma clave + mismos datos → resultado original; datos distintos →
+  `22023`).
+- `CHECK ≥ 0` en todos los buckets: un negativo es imposible aunque falle una validación.
+- Las variantes/productos con historial de inventario no se pueden borrar (FK `RESTRICT`); se desactivan o
+  archivan. Tampoco se puede borrar un perfil con documentos de inventario (los usuarios se desactivan).
+- Server Actions (`src/lib/inventory/actions.ts`): apertura con `assertCatalogManager()`; ajuste y
+  reclasificación con `assertAdmin()`; después la RPC vuelve a validar todo.
+- Pruebas: `tests/rls/inventory.test.mjs` (38) y `tests/e2e/inventory-panel.test.mjs` (12).
+
 ## Qué recibe cada rol en el panel
 
 - La matriz rol → permisos (`src/lib/permissions.ts`) es **server-only**: no está en el JavaScript del navegador.
@@ -269,7 +295,11 @@ Nunca guardar correos o contraseñas reales en seeds, pruebas, SQL versionado ni
 | Auth → Email Templates → Invite user | Estándar `{{ .ConfirmationURL }}` funciona tal cual (no requiere cambios) |
 | API → Exposed schemas | `public`, `graphql_public` (no añadir `private`) |
 
-## Pruebas (`tests/rls/*.test.mjs`) — ejecutadas: 42/42 ✔
+## Pruebas (`tests/rls/*.test.mjs`)
+
+> Estado actual (Fase 3A): `npm run test:rls` 123/123 y `npm run test:panel` 47/47. Todas las suites usan
+> la salvaguarda de datos reales (`tests/helpers/real-data-guard.mjs`) y limpian solo IDs exactos propios;
+> reglas en `docs/INVENTORY-3A-DESIGN.md §11`. La sección siguiente describe la primera versión (42/42).
 
 Consultas directas a la Data API con la publishable key, como haría cualquier navegador. Usuarios de prueba
 (`*@mor-commerce.test`, sin datos personales) creados con `npm run test:users`. Los fixtures se crean y borran
