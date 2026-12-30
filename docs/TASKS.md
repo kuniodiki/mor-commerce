@@ -1,7 +1,7 @@
 # MÓR Commerce — Registro de progreso
 
 Estados: **Hecho** · **En progreso** · **Pendiente** · **Bloqueado**
-Última actualización: 2026-10-05 (Fase 3B terminada funcionalmente; pendiente de commit).
+Última actualización: 2026-12-29 (carga inicial del catálogo en borrador; Fase 3B publicada).
 
 ## Resumen
 
@@ -11,7 +11,7 @@ Estados: **Hecho** · **En progreso** · **Pendiente** · **Bloqueado**
 | 1 — Web + UI + POS demo | **Hecho** · identidad con activos oficiales: **Hecho** (pendiente de commit) |
 | 2 — Base y acceso (Supabase, Auth, RLS) | **Hecho** (2026-10-03) — rama `feat/phase-2-supabase-auth`, pendiente de commit/merge; 81/81 pruebas |
 | 3A — Inventario inicial y movimientos | **Hecho** (tag `phase-3a-complete`) |
-| 3B — Proveedores, compras y recepciones | **Hecho** funcionalmente (rama `feat/phase-3b-purchasing`, pendiente de commit) |
+| 3B — Proveedores, compras y recepciones | **Hecho** (`bd50663`, tag `phase-3b-complete`, desplegada) |
 | 3C — Costos reales / landed cost | Pendiente |
 | 4–6 | Pendiente |
 
@@ -129,7 +129,7 @@ Cerrada: merge `8de4c05`, tag `phase-3a-complete`. Diseño: `docs/INVENTORY-3A-D
 
 ## Fase 3B — Proveedores, compras y recepciones
 
-Rama `feat/phase-3b-purchasing` (sin commit). Diseño: `docs/PURCHASING-3B-DESIGN.md`. QA manual del propietario: OK.
+En `main` (`bd50663`, tag `phase-3b-complete`). Diseño: `docs/PURCHASING-3B-DESIGN.md`. QA manual del propietario: OK.
 
 | Tarea | Estado | Notas |
 |---|---|---|
@@ -143,6 +143,17 @@ Rama `feat/phase-3b-purchasing` (sin commit). Diseño: `docs/PURCHASING-3B-DESIG
 | Rendimiento del panel | Hecho | Detalle de compra 11 → 6 consultas; `tests/e2e/purchasing-perf.test.mjs` |
 | Pruebas | Hecho | `tests/rls/purchasing.test.mjs` 55/55; `test:rls` 178/178; `test:panel` 63/63 |
 | Fixture de QA manual | Eliminado | Por IDs exactos; saldo de Anillo Mariposa restaurado a su estado previo al QA de 3B (9/3) |
+
+## Carga inicial del catálogo (2026-12-29)
+
+| Tarea | Estado | Notas |
+|---|---|---|
+| Separar fotos compuestas | Hecho | 61 piezas; material local en `carga-inicial/` (ignorado por git) |
+| Alta de 61 productos | Hecho y verificado | 33 anillos, 19 aretes, 9 pulseras; `scripts/dev/import-catalog.mjs`; todos en borrador, sin costo ni inventario |
+| Precios públicos | Provisionales | Del propietario: anillos y aretes $250, pulseras grandes $300, medianas/chicas $200; collares $300 (aún sin piezas) |
+| Revisar nombres, tamaños de pulsera, posibles repetidos (AN005/AN010, AN007/AN012) y publicar | Pendiente del propietario | Confirmar que las fotos correspondan a la pieza real |
+| “Anillo Mariposa” (A001): foto es captura de otra tienda (muestra un brazalete) | Retirado de la web; corrección pendiente del propietario | Sigue activo en el panel, inventario sin cambios; misma pieza aparente que PU004 |
+| Conteo físico | Pendiente | |
 
 ## Fase 3C — Costos reales / landed cost (Pendiente)
 

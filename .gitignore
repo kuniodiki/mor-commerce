@@ -47,3 +47,6 @@ next-env.d.ts
 *.log
 *.tmp
 *.swp
+
+# fotos y Excel para la carga inicial del catálogo (material de trabajo, no se versiona)
+/carga-inicial/
