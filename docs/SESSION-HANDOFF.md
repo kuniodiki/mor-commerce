@@ -7,6 +7,10 @@ Referencias: `docs/MOR-PLAN.md` (plan), `docs/TASKS.md` (progreso), `docs/ARCHIT
 `docs/DATA-MODEL.md`, `docs/SECURITY.md`, `docs/INVENTORY-3A-DESIGN.md`, `docs/PURCHASING-3B-DESIGN.md`,
 `docs/BRAND.md`, `CLAUDE.md`.
 
+> **Actualización 2026-12-29:** la Fase 3B ya está en `main` (`bd50663`), con tag `phase-3b-complete` y desplegada; lo que
+> abajo dice "sin commit" es histórico. El catálogo tiene 61 productos nuevos en borrador (ver `docs/TASKS.md`).
+> El proyecto de Supabase se pausa por inactividad (síntoma: `ENOTFOUND`); lo reactiva el propietario en el Dashboard.
+
 ---
 
 ## 1. Git
